@@ -18,7 +18,7 @@ Runner: `pnpm test` (vitest, added by T1), `npx tsc --noEmit`, `pnpm lint`, `pnp
 - [x] T1 S1 frontend form fixes and test runner (inline) — RED 22 failed, GREEN 39 passed
 - [x] T2 S1 submission panel permissions, CMS (inline) — api e5efdbd; live: submit 201, panel read 200, create 403
 - [x] T3 S2 upstream failure is not a 404 (inline) — RED 6 failed, GREEN 47 passed
-- [ ] T4 S3 draft preview, both repos (inline)
+- [x] T4 S3 draft preview, both repos (inline) — live: signed link shows the draft, visitor sees published, tampered path 401. Risk: item 2 (skips the route gate in Draft Mode)
 - [ ] T5 S4 block contract check, both repos (inline)
 - [ ] T6 S5 cacheable public pages (inline)
 
@@ -27,3 +27,5 @@ Runner: `pnpm test` (vitest, added by T1), `npx tsc --noEmit`, `pnpm lint`, `pnp
 - L1 (2026-12-22) User: "dale, pero llega hasta el 4, y despues trabajamos de manera aislada el 5"
   Accepted order: 1. Formularios, con tests. 2. 404 falso y preview de borradores. 3. Contrato de bloques automatizado. 4. Páginas públicas cacheables. 5. Plugin propio.
 - Earlier request: "no podemos crear nuestro propio plugin de preview y edición en tiempo real? ... al menos en el ambiente de pruebas no funciona muy bien el tema de enviar respuestas de forms"
+- Finding (2026-12-22): branch `feat/nginx-tls` (unmerged) sends `X-Frame-Options: SAMEORIGIN` and `frame-ancestors 'self'` on the site; it must allow CMS_DOMAIN when merged or the preview iframe is blocked.
+- S2 live check: CMS stopped + uncached path = 500; unknown path = 404.

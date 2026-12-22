@@ -40,13 +40,14 @@ import { cache } from "react";
  * @param nextOpts  - Optional `next` override merged over `{ revalidate: 86400 }`.
  *                    Pass `{ tags: [...] }` to enable on-demand revalidation via
  *                    revalidateTag(). Spec C — "Cache Tags on Strapi Fetches".
+ *                    Pass "no-store" for drafts, which must never be cached.
  * @returns Typed `data` field from the GraphQL response
  * @throws Error on non-2xx HTTP status or GraphQL `errors`
  */
 export async function gql<T>(
   query: string,
   variables?: Record<string, unknown>,
-  nextOpts?: { revalidate?: number; tags?: string[] }
+  nextOpts?: { revalidate?: number; tags?: string[] } | "no-store"
 ): Promise<T> {
   const res = await fetch(`${env.strapi.url}/graphql`, {
     method: "POST",
@@ -57,7 +58,9 @@ export async function gql<T>(
     body: JSON.stringify({ query, variables }),
     // 24h time-based ISR — Decision #9
     // Source: node_modules/next/dist/docs/.../fetch.md §options.next.revalidate
-    next: { revalidate: 86400, ...nextOpts },
+    ...(nextOpts === "no-store"
+      ? { cache: "no-store" as const }
+      : { next: { revalidate: 86400, ...nextOpts } }),
   });
 
   if (!res.ok) {
@@ -414,8 +417,8 @@ const TOP_LEVEL_BLOCK_FRAGMENTS = /* GraphQL */ `
 // ---------------------------------------------------------------------------
 
 const PAGE_BY_PATH_QUERY = /* GraphQL */ `
-  query PageByPath($path: String!) {
-    routeByPath: routes(filters: { path: { eq: $path } }) {
+  query PageByPath($path: String!, $status: PublicationStatus!) {
+    routeByPath: routes(filters: { path: { eq: $path } }, status: $status) {
       documentId
       path
       label
@@ -679,18 +682,20 @@ function mapRouteNode(r: RawRouteNode): RouteNavItem {
  * Decision #9: unified query, cached 24h via `next: { revalidate: 86400 }`.
  *
  * @param path - URL path starting with "/" (e.g. "/", "/historia", "/posgrado/admision")
+ * @param options.draft - Read the draft version, uncached (editor preview)
  * @returns PageQueryResult; `route` is null when the path does not exist
  * @throws when the Strapi request fails — an outage must answer 5xx, never the
  *         404 that would make search engines drop the page
  */
 export async function getPageByPath(
-  path: string
+  path: string,
+  { draft = false }: { draft?: boolean } = {}
 ): Promise<PageQueryResult> {
   // Spec C: tag with page-specific + collection tags for on-demand revalidation
   const data = await gql<PageByPathResponse>(
     PAGE_BY_PATH_QUERY,
-    { path },
-    { tags: [`page:${path}`, 'pages', 'routes'] }
+    { path, status: draft ? "DRAFT" : "PUBLISHED" },
+    draft ? "no-store" : { tags: [`page:${path}`, 'pages', 'routes'] }
   );
 
   // Resolve route (first match or null)

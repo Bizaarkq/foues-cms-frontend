@@ -27,6 +27,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { draftMode } from "next/headers";
 import { getPageByPath } from "@/lib/strapi";
 import { auth } from "@/lib/auth";
 import { mediaUrl } from "@/lib/media";
@@ -39,6 +40,7 @@ import {
 } from "@/lib/seo";
 import { DefaultLayout } from "@/components/sdui/layouts/DefaultLayout";
 import { FullWidthLayout } from "@/components/sdui/layouts/FullWidthLayout";
+import { DraftBanner } from "@/components/DraftBanner";
 import { BlockRenderer } from "@/components/sdui/BlockRenderer";
 import type { PageQueryResult, RouteData } from "@/types/page";
 import type { StrapiMedia } from "@/types/strapi";
@@ -60,6 +62,10 @@ async function enforceRouteAccess(route: {
   const requiresSession =
     route.visibility === "requires-login" || route.allowedRoles.length > 0;
   if (!requiresSession) return;
+
+  // Editors preview from the CMS, where they can already read this content,
+  // and may have no account on the site. Draft Mode needs a CMS-signed link.
+  if ((await draftMode()).isEnabled) return;
 
   const session = await auth();
   if (!session) redirect("/login");
@@ -96,7 +102,8 @@ type ResolvedPath =
 const resolvePath = cache(async (path: string): Promise<ResolvedPath> => {
   const segments = path.split("/").filter(Boolean);
 
-  const data = await getPageByPath(path);
+  const { isEnabled: draft } = await draftMode();
+  const data = await getPageByPath(path, { draft });
 
   if (data.route && data.route.page) {
     return { kind: "page", data, path };
@@ -113,7 +120,7 @@ const resolvePath = cache(async (path: string): Promise<ResolvedPath> => {
     }
 
     const parentPath = "/" + segments.slice(0, -2).join("/");
-    const parentData = await getPageByPath(parentPath);
+    const parentData = await getPageByPath(parentPath, { draft });
     const parentPage = parentData.route?.page;
 
     if (parentData.route && parentPage) {
@@ -247,7 +254,7 @@ export default async function Page(props: {
  * the `/pagina/{n}` virtual child paths (BlockRenderer injects it into every
  * block; article-list paginates on it).
  */
-function renderPage(data: PageQueryResult, path: string, pageNumber: number) {
+async function renderPage(data: PageQueryResult, path: string, pageNumber: number) {
   const page = data.route!.page!;
   const { layout, content } = page;
   const { navbar, footer } = data;
@@ -257,11 +264,13 @@ function renderPage(data: PageQueryResult, path: string, pageNumber: number) {
   const hasHeroH1 = content.some(
     (b) => b.__component === "blocks.hero-landing" || b.__component === "blocks.hero-page"
   );
+  const { isEnabled: draft } = await draftMode();
   const srTitle = hasHeroH1 ? null : <h1 className="sr-only">{page.title}</h1>;
 
   if (layout === "full-width") {
     return (
       <FullWidthLayout navbar={navbar} footer={footer}>
+        {draft && <DraftBanner />}
         {srTitle}
         <BlockRenderer blocks={content} pagePath={path} pageNumber={pageNumber} />
       </FullWidthLayout>
@@ -270,6 +279,7 @@ function renderPage(data: PageQueryResult, path: string, pageNumber: number) {
 
   return (
     <DefaultLayout navbar={navbar} footer={footer}>
+      {draft && <DraftBanner />}
       {srTitle}
       <BlockRenderer blocks={content} pagePath={path} pageNumber={pageNumber} />
     </DefaultLayout>

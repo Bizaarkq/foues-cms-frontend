@@ -33,6 +33,10 @@ const SITE_USER_TOKEN = required("SITE_USER_TOKEN", process.env.SITE_USER_TOKEN)
 // Sin valor, el link no se renderiza.
 const CAMPUS_VIRTUAL_URL = process.env.CAMPUS_VIRTUAL_URL || null;
 
+// Optional — shared with the CMS to sign draft preview links. Unset = the
+// preview endpoint rejects every link.
+const PREVIEW_SECRET = process.env.PREVIEW_SECRET || null;
+
 // Optional — canonical public origin for metadata/sitemap/robots
 // (e.g. "https://odontologia.ues.edu.sv"). Falls back to AUTH_URL.
 // Normalized without a trailing slash.
@@ -67,5 +71,6 @@ export const env = {
   documentAccessSecret: DOCUMENT_ACCESS_SECRET,
   siteUserToken: SITE_USER_TOKEN,
   campusVirtualUrl: CAMPUS_VIRTUAL_URL,
+  previewSecret: PREVIEW_SECRET,
   siteUrl: SITE_URL,
 } as const;

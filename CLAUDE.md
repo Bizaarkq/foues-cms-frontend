@@ -36,6 +36,7 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 - `DOCUMENT_ACCESS_SECRET` — shared secret sent as `x-document-access-secret` when the download proxy fetches a protected file from Strapi's `/uploads`; checked by a CMS-side middleware, not a Strapi API token.
 - `AUTH_SECRET`, `AUTH_URL`, `GOOGLE_CLIENT_ID/SECRET` — NextAuth v5. A test OAuth client exists and works on the test server.
 - `REVALIDATE_SECRET` — shared secret for the Strapi → `/api/revalidate` webhook.
+- `PREVIEW_SECRET` — optional; signs draft preview links, same value as the CMS.
 - `SITE_URL` — optional; canonical public origin for metadata/sitemap/robots (e.g. `https://odontologia.ues.edu.sv`). Falls back to `AUTH_URL`; normalized without a trailing slash (`env.siteUrl`).
 - `next.config.ts` deliberately does NOT import `lib/env.ts` (runtime vars are unavailable during `docker build`); the Dockerfile passes build-placeholder ARGs for runtime-only vars and real ARGs only for `STRAPI_URL`/`STRAPI_PUBLIC_URL`/tokens needed at build.
 
@@ -60,6 +61,13 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 
 - All page data: `next: { revalidate: 86400 }` (24 h ISR) + tags `page:{path}`, `pages`, `routes`. Magazine queries tag `magazine-issues` / `magazine-issue:{slug}`. Document repository queries tag `documents`. Site settings query tags `site-settings`. Theme query tags `routes`.
 - `app/api/revalidate/route.ts` — Strapi webhook target (secret via `x-revalidate-secret` header, `body.secret` fallback). Uses `revalidateTag(tag, { expire: 0 })` for immediate expiry. Model mapping: `route` → `routes`; `page` → `pages` + `page:{path}`; `magazine-issue` → `magazine-issues` + `magazine-issue:{slug}`; `document` / `document-category` → `documents`; `site-setting` → `site-settings`; **any other model** → `pages` + `routes` (footer, global-theme, block-group, staff, organizational-unit and form all ride inside the unified page query, so every page fetch must expire). The Strapi-side webhook is configured in the CMS admin — it must have create/update/delete/publish/unpublish entry events enabled for ALL content types that feed rendering.
+
+## Draft preview
+
+- The "Preview" button on a page in the CMS opens `/api/preview?path&status&token`. The token is an HMAC of path + expiry (10 min) made with `PREVIEW_SECRET` (optional env, shared with the CMS; unset = every link is rejected). Signing lives in `../foues-cms-api/src/utils/preview-url.ts`, checking in `lib/preview-token.ts`; both test suites pin the same signature.
+- The route enables Next's Draft Mode. While it is on, `getPageByPath(path, { draft: true })` reads `status: DRAFT` with `no-store`, and the route access gate is skipped: editors already read that content in the CMS. `DraftBanner` shows the exit link.
+- `lib/draft-session.ts` re-issues the Draft Mode cookie without `Secure` when the site runs on plain HTTP (test server); browsers would drop it otherwise.
+- The admin embeds the site in an iframe, so the site must allow `CMS_DOMAIN` in `frame-ancestors` if that header is ever sent.
 
 ## Auth
 
