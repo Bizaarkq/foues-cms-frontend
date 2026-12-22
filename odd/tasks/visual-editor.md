@@ -21,4 +21,5 @@ Runner: `pnpm test`, `npx tsc --noEmit`, `pnpm build`; CMS: `pnpm test`.
 - L1 (2026-12-22) User: "dale, crea los pr y arranca con el plugin, aunque tenia la siguiente idea: crear desde el frontend una ruta especial llamada /preview y dentro de ese embeber lo que se quiera ver en tiempo real, o cual era tu idea?"
 - Decision: the plugin docks the view next to Strapi's own form instead of building another form, so adding, moving, deleting, permissions, validation and saving come from Strapi.
 - Browser checks on an isolated copy: live view equals the saved draft on 12 of 12 pages; click, typing (9 updates while typing 36 characters), drag, delete, add, mobile width, save, publish with relations, expired pass and forged message.
+- Independent verification: a valid pass also lifted the rate limit of `submitForm`. Fixed: the proxy marks the requests it exempts and `submitForm` refuses them.
 - Risk: item 2 (new entry behind the preview pass; it skips the action rate limit).

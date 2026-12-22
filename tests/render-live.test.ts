@@ -25,5 +25,6 @@ it("renders only the page the preview pass was issued for", async () => {
 });
 
 it("rejects content that is not a list of blocks", async () => {
-  expect(await renderLiveBlocks("/allowed", { title: "x" })).toBeNull();
+  // Not null: that means "expired" and makes the editor reload.
+  await expect(renderLiveBlocks("/allowed", { title: "x" })).rejects.toThrow("Invalid live content");
 });

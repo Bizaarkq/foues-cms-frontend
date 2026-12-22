@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { env } from "@/lib/env";
 import { buildZodSchema, sanitizeFields } from "@/lib/build-zod-schema";
+import { LIVE_EDITOR_HEADER } from "@/lib/live-editor";
 import type { FormFieldDef } from "@/types/forms";
 import { headers } from "next/headers";
 
@@ -36,6 +37,11 @@ const getFormMeta = cache(async (formId: string): Promise<FormMeta | null> => {
 
 export async function submitForm(input: { formId: string; data: unknown }): Promise<SubmitFormResult> {
   try {
+    const headersList = await headers();
+    if (headersList.has(LIVE_EDITOR_HEADER)) {
+      return { ok: false, error: "No se pueden enviar formularios desde el editor visual." };
+    }
+
     if (!input.formId || typeof input.formId !== "string") {
       return { ok: false, error: "Formulario inválido." };
     }
@@ -54,7 +60,6 @@ export async function submitForm(input: { formId: string; data: unknown }): Prom
       return { ok: false, error: "Datos inválidos.", fieldErrors };
     }
 
-    const headersList = await headers();
     const ip = headersList.get("x-forwarded-for") ?? headersList.get("x-real-ip") ?? "unknown";
 
     const res = await fetch(`${env.strapi.url}/api/form-submissions`, {

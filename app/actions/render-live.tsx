@@ -14,7 +14,7 @@ export async function renderLiveBlocks(path: string, content: unknown): Promise<
   if (typeof path !== "string" || !(await isPreviewing(path))) return null;
 
   const live = parseLiveBlocks(content);
-  if (!live) return null;
+  if (!live) throw new Error("Invalid live content");
 
   const { route } = await getPageByPath(path, { draft: true });
   return renderBlocks(mergeLiveContent(route?.page?.content ?? [], live), path);

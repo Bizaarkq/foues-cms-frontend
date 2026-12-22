@@ -41,6 +41,21 @@ it("does not limit the visual editor, only while its pass is valid", () => {
   expect(render("forged", "10.0.1.4")).toBe(429);
 });
 
+it("marks the requests it does not limit, so other actions can refuse them", () => {
+  const pass = encodeURIComponent(createPreviewPass("/a", Date.now() + 60_000, "test-preview-secret"));
+  const mark = (path: string) =>
+    proxy(
+      new NextRequest(`http://site.test${path}`, {
+        method: "POST",
+        headers: { "next-action": "abc", "x-forwarded-for": "10.0.2.1", cookie: `foues-preview=${pass}` },
+      })
+    ).headers.get("x-middleware-request-x-live-editor");
+
+  expect(mark("/preview?path=/a")).toBe("1");
+  expect(mark("/preview?path=/b")).toBeNull();
+  expect(mark("/a")).toBeNull();
+});
+
 describe("session variant", () => {
   const visit = (path: string, cookie?: string) =>
     proxy(new NextRequest(`http://site.test${path}`, { headers: cookie ? { cookie } : {} }));

@@ -12,6 +12,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PASS_COOKIE } from '@/lib/draft-session';
 import { env } from '@/lib/env';
+import { LIVE_EDITOR_HEADER } from '@/lib/live-editor';
 import { verifyPreviewPass } from '@/lib/preview-token';
 import { hasSessionVariant, isSessionCookie, SESSION_VIEW_PREFIX } from '@/lib/session-view';
 
@@ -53,7 +54,13 @@ export function proxy(request: NextRequest): NextResponse {
   const isServerAction =
     request.method === 'POST' && request.headers.has('next-action');
 
-  if (isServerAction && !isLiveEditor(request)) {
+  if (isServerAction && isLiveEditor(request)) {
+    const headers = new Headers(request.headers);
+    headers.set(LIVE_EDITOR_HEADER, '1');
+    return NextResponse.next({ request: { headers } });
+  }
+
+  if (isServerAction) {
     // Use the RIGHTMOST x-forwarded-for hop, not the leftmost: the leftmost
     // value is whatever the client sent and is trivially spoofable (an
     // attacker can rotate fake XFF values to evade the cap — notably
