@@ -29,6 +29,7 @@ import { env } from "@/lib/env";
 import type { Viewer } from "@/lib/viewer";
 import { DefaultLayout } from "@/components/sdui/layouts/DefaultLayout";
 import MarkdownContent from "@/components/sdui/MarkdownContent";
+import { formatDate } from "@/lib/format-date";
 import type { Article } from "@/types/collections";
 
 // POST fetches are not memoized by Next (only GET), so dedupe the
@@ -41,17 +42,13 @@ const CATEGORY_LABELS: Record<Article["category"], string> = {
 };
 
 /** Fecha es-SV: la del evento cuando aplica, si no la de publicación. */
-function formatDate(article: Article): string | null {
+function articleDate(article: Article): string | null {
   const iso =
     article.category === "event" && article.event_date
       ? article.event_date
       : article.publishedAt;
   if (!iso) return null;
-  return new Intl.DateTimeFormat("es-SV", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(iso));
+  return formatDate(iso);
 }
 
 /** Meta description: CMS excerpt, else the article body stripped of markdown. */
@@ -111,7 +108,7 @@ export async function ArticlePage({ params, viewer }: ArticlePageProps & { viewe
 
   const imgUrl = mediaUrl(article.image);
   const imgAlt = mediaAlt(article.image, article.Title);
-  const formattedDate = formatDate(article);
+  const formattedDate = articleDate(article);
 
   const articleUrl = absoluteUrl(`/articulos/${slug}`);
   const description = articleDescription(article);

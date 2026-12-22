@@ -82,6 +82,10 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 - `lib/draft-session.ts` re-issues the Draft Mode cookie without `Secure` when the site runs on plain HTTP (test server); browsers would drop it otherwise.
 - The admin embeds the site in an iframe, so the site must allow `CMS_DOMAIN` in `frame-ancestors` if that header is ever sent.
 
+## Dates
+
+Format CMS dates with `formatDate` (`lib/format-date.ts`), never `toLocaleDateString`: the server runs in UTC and visitors do not, so a local format shows the wrong day and breaks hydration.
+
 ## Visual editor (live view)
 
 - `/preview?path=…` shows a draft inside the real layout and follows the CMS form while someone types. It is embedded by the `visual-editor` plugin of foues-cms-api and opened through `/api/preview?…&live=1`, so it needs the same per-page pass as a draft preview.
