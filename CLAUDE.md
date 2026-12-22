@@ -16,12 +16,13 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 
 - `develop` is the working branch (promoted to `main` when v1 is ready). GitHub account `Bizaarkq` is Edwin (solo dev).
 - Conventional commits, optionally gitmoji-prefixed. No AI attribution.
-- Verification gate: `npx tsc --noEmit`. No test runner yet — adding tests is planned, not a decision against them.
+- Verification gate: `npx tsc --noEmit` and `pnpm test` (vitest, `tests/`).
 
 ## Commands
 
 - `pnpm dev` — dev server (needs a running Strapi and a complete `.env`; `lib/env.ts` fails fast on any missing var).
 - `npx tsc --noEmit` — type-check (the verification gate).
+- `pnpm test` — vitest.
 - `pnpm lint` — eslint.
 - Docker: this app is built by the **CMS repo's** compose file (service `foues`, sibling context `../foues-cms-frontend`). See `../foues-cms-api/CLAUDE.md` for deploy commands.
 
@@ -63,14 +64,14 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 
 - `lib/auth.ts` — NextAuth v5, Google provider, JWT session (no DB). `signIn` callback rejects any account not ending in `@ues.edu.sv`.
 - `app/login/page.tsx` — sign-in page (Server Action → `signIn('google')`); redirects home if already authenticated; shows `AccessDenied` for wrong-domain accounts.
-- `proxy.ts` — only rate-limits Server Actions (5/min/IP, in-memory). No auth here by design.
+- `proxy.ts` — only rate-limits Server Actions (30/min/IP, in-memory; campus users share a public IP). No auth here by design.
 - Navbar shows login/logout in the top bar based on session.
 
 ## Forms
 
 `blocks.form` → `DynamicFormBlock` (RSC) → `DynamicFormLoader` (client, `ssr: false`) → `DynamicForm` (react-hook-form + zod resolver).
 
-- `app/actions/submit-form.ts` — Server Action. **Never trusts client-passed field definitions**: re-fetches the form from Strapi (React `cache()`, 5 min revalidate) with `FORM_SUBMIT_TOKEN`, rebuilds the zod schema server-side (`lib/build-zod-schema.ts`), validates, then POSTs the submission with `form_id`, `form_title`, `data`, `submitted_at`, `ip_address`.
+- `app/actions/submit-form.ts` — Server Action. **Never trusts client-passed field definitions**: re-fetches the form from Strapi (React `cache()`, never the data cache, so a field edited in the CMS applies immediately) with `FORM_SUBMIT_TOKEN`, rebuilds the zod schema server-side (`lib/build-zod-schema.ts`), validates, then POSTs the submission with `form_id`, `form_title`, `data`, `submitted_at`, `ip_address`.
 
 ## Magazine viewer (revista / publicaciones)
 

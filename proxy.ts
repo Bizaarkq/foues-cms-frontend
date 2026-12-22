@@ -2,7 +2,7 @@
  * proxy.ts — Next.js 16 proxy (previously middleware.ts).
  *
  * Responsibility: Server-Action rate limiter.
- * Limits POST requests carrying the next-action header to 5 per minute per IP.
+ * Limits POST requests carrying the next-action header to 30 per minute per IP — campus users share one public IP.
  *
  * Auth enforcement lives in the Server Component (app/[[...slug]]/page.tsx)
  * after getPageByPath() resolves route.visibility from Strapi.
@@ -15,7 +15,7 @@ import { NextRequest, NextResponse } from 'next/server';
 // ---------------------------------------------------------------------------
 
 const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQUESTS = 5;
+const RATE_MAX_REQUESTS = 30;
 const timestamps = new Map<string, number[]>();
 let lastCleanup = 0;
 
@@ -44,7 +44,7 @@ export function proxy(request: NextRequest): NextResponse {
   if (isServerAction) {
     // Use the RIGHTMOST x-forwarded-for hop, not the leftmost: the leftmost
     // value is whatever the client sent and is trivially spoofable (an
-    // attacker can rotate fake XFF values to evade the 5/min cap — notably
+    // attacker can rotate fake XFF values to evade the cap — notably
     // relevant now that Server Actions accept bodies up to 16 MB). The
     // rightmost value is appended by our own trusted reverse proxy and
     // cannot be forged by the client.

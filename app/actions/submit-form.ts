@@ -20,7 +20,9 @@ const getFormMeta = cache(async (formId: string): Promise<FormMeta | null> => {
       `${env.strapi.url}/api/forms/${formId}?populate=fields`,
       {
         headers: { Authorization: `Bearer ${env.strapi.formSubmitToken}` },
-        next: { revalidate: 300 },
+        // Validate against the form as it is now: a cached definition rejects
+        // or drops answers to fields the editor has just changed.
+        cache: "no-store",
       }
     );
     if (!res.ok) return null;

@@ -28,49 +28,60 @@ export function sanitizeFields(fields: FormFieldDef[]): FormFieldDef[] {
   });
 }
 
+/**
+ * Browsers submit "" for an untouched input and react-hook-form yields null
+ * for a radio group with nothing selected. Both mean "no answer".
+ */
+function emptyToUndefined(value: unknown): unknown {
+  return value === "" || value === null ? undefined : value;
+}
+
+/** Validation for a field that has an answer; emptiness is handled by the caller. */
+function answerSchema(field: FormFieldDef): z.ZodTypeAny {
+  switch (field.field_type) {
+    case "email":
+      return z.string().email("Correo electrónico inválido");
+    case "number":
+      return z.coerce.number("Número inválido");
+    case "date":
+      return z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida");
+    case "select":
+    case "radio": {
+      const opts = parseOptions(field.options);
+      return z.string().refine((v) => opts.includes(v), "Opción inválida");
+    }
+    default: {
+      let schema = z.string();
+      if (field.max_length) schema = schema.max(field.max_length, `Máximo ${field.max_length} caracteres`);
+      if (field.min_length) schema = schema.min(field.min_length, `Mínimo ${field.min_length} caracteres`);
+      return schema;
+    }
+  }
+}
+
+/**
+ * Pass fields through sanitizeFields() first. Unknown keys are dropped rather
+ * than rejected: a page cached before a field was removed must still submit.
+ */
 export function buildZodSchema(fields: FormFieldDef[]): z.ZodObject<z.ZodRawShape> {
   const shape: Record<string, z.ZodTypeAny> = {};
   for (const field of fields) {
-    let schema: z.ZodTypeAny;
-    switch (field.field_type) {
-      case "email":
-        schema = z.string().email();
-        break;
-      case "number":
-        schema = z.coerce.number();
-        break;
-      case "date":
-        schema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida");
-        break;
-      case "checkbox":
-        schema = z.boolean();
-        break;
-      case "select":
-      case "radio": {
-        const opts = parseOptions(field.options);
-        if (opts.length === 0) {
-          // sanitizeFields() should have dropped this field already;
-          // skip defensively instead of crashing the render/action.
-          console.warn(
-            `[forms] Field "${field.name}" (${field.field_type}) has no options — excluded from schema.`
-          );
-          continue;
-        }
-        schema = z.string().refine(v => opts.includes(v), "Opción inválida");
-        break;
-      }
-      default:
-        schema = z.string();
-        if (field.max_length) schema = (schema as z.ZodString).max(field.max_length);
-        if (field.min_length) schema = (schema as z.ZodString).min(field.min_length);
+    const requiredMessage = `${field.label} es requerido`;
+
+    if (field.field_type === "checkbox") {
+      shape[field.name] = field.required
+        ? z.boolean(requiredMessage).refine((v) => v, requiredMessage)
+        : z.boolean().optional();
+      continue;
     }
-    if (field.required) {
-      if (schema instanceof z.ZodString) schema = schema.min(1, `${field.label} es requerido`);
-      else if (schema instanceof z.ZodBoolean) schema = schema.refine(v => v === true, `${field.label} es requerido`);
-    } else {
-      schema = schema.optional();
-    }
-    shape[field.name] = schema;
+
+    const answer = answerSchema(field);
+    shape[field.name] = z.preprocess(
+      emptyToUndefined,
+      field.required
+        ? z.any().refine((v) => v !== undefined, { message: requiredMessage, abort: true }).pipe(answer)
+        : answer.optional()
+    );
   }
-  return z.object(shape).strict();
+  return z.object(shape);
 }

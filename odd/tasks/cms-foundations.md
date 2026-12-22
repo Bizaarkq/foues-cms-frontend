@@ -1,0 +1,29 @@
+# CMS foundations
+
+Objective: fix forms, drafts preview, block contract and page caching before building the visual editor plugin.
+Branch `feat/cms-foundations` (from `origin/develop`) in foues-cms-frontend and foues-cms-api. Delivery: ask-on-risk; no push.
+Runner: `pnpm test` (vitest, added by T1), `npx tsc --noEmit`, `pnpm lint`, `pnpm build`.
+
+## Specs
+
+- S1 Forms: "no funciona muy bien el tema de enviar respuestas de forms". Empty optional fields are accepted; an empty number is never stored as 0; a required empty number is rejected; a field just added in the CMS is accepted without a 5 minute wait; a rejected action (429, network) shows an error and keeps the form; the limit does not block a shared IP after 5 submissions; admins can read submissions in the panel.
+- S2 "404 falso": when Strapi fails and nothing is cached, the site answers with an error (5xx), not 404. Unknown routes still answer 404.
+- S3 "preview de borradores": an editor opens the draft of a page from Strapi and sees it rendered by the real site. Visitors never see drafts.
+- S4 "Contrato de bloques automatizado": a block missing any piece of the contract fails a check instead of silently rendering nothing.
+- S5 "Páginas públicas cacheables": public pages are served from cache; gated pages keep their per-request access check; session UI still works.
+- Out of scope: the visual editor plugin ("despues trabajamos de manera aislada el 5").
+
+## Tasks
+
+- [x] T1 S1 frontend form fixes and test runner (inline) — RED 22 failed, GREEN 39 passed
+- [ ] T2 S1 submission panel permissions, CMS (inline)
+- [ ] T3 S2 upstream failure is not a 404 (inline)
+- [ ] T4 S3 draft preview, both repos (inline)
+- [ ] T5 S4 block contract check, both repos (inline)
+- [ ] T6 S5 cacheable public pages (inline)
+
+## Log
+
+- L1 (2026-12-22) User: "dale, pero llega hasta el 4, y despues trabajamos de manera aislada el 5"
+  Accepted order: 1. Formularios, con tests. 2. 404 falso y preview de borradores. 3. Contrato de bloques automatizado. 4. Páginas públicas cacheables. 5. Plugin propio.
+- Earlier request: "no podemos crear nuestro propio plugin de preview y edición en tiempo real? ... al menos en el ambiente de pruebas no funciona muy bien el tema de enviar respuestas de forms"
