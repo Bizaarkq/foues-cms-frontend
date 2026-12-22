@@ -7,6 +7,7 @@
  */
 
 import type { ComponentType } from "react";
+import type { BlockUid } from "@/lib/generated/blocks";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type BlockComponent = ComponentType<any>;
@@ -38,7 +39,8 @@ import TabsBlock from "./blocks/Tabs";
 import CarouselBlock from "./blocks/Carousel";
 import DataTable from "./blocks/DataTable";
 
-export const blockRegistry: Record<string, BlockComponent> = {
+// Keyed by BlockUid: a block the CMS offers and this map lacks fails the build.
+export const blockRegistry: Record<BlockUid, BlockComponent> = {
   "blocks.hero-landing": HeroLanding,
   "blocks.hero-page": HeroPage,
   "blocks.article-list": ArticleList,

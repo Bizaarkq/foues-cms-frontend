@@ -19,7 +19,7 @@ Runner: `pnpm test` (vitest, added by T1), `npx tsc --noEmit`, `pnpm lint`, `pnp
 - [x] T2 S1 submission panel permissions, CMS (inline) — api e5efdbd; live: submit 201, panel read 200, create 403
 - [x] T3 S2 upstream failure is not a 404 (inline) — RED 6 failed, GREEN 47 passed
 - [x] T4 S3 draft preview, both repos (inline) — live: signed link shows the draft, visitor sees published, tampered path 401. Risk: item 2 (skips the route gate in Draft Mode)
-- [ ] T5 S4 block contract check, both repos (inline)
+- [x] T5 S4 block contract check (inline) — generated fragments equal the hand-written ones except `cta.buttons.icon`, which was never requested; adding a block or renaming a field breaks tsc
 - [ ] T6 S5 cacheable public pages (inline)
 
 ## Log

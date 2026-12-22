@@ -1,11 +1,11 @@
 /**
  * BlockRenderer — iterates blocks[] and dispatches each to its registered component.
  *
- * REQ-N03: Unknown __component values render nothing (null), no error thrown.
+ * REQ-N03: Unknown __component values render nothing and are logged, no error thrown.
  * Decision #3: Registry map lookup is O(1).
  */
 
-import { blockRegistry } from "./registry";
+import { blockRegistry, type BlockComponent } from "./registry";
 import type { SDUIBlock } from "@/types/blocks";
 
 interface BlockRendererProps {
@@ -27,8 +27,16 @@ export function BlockRenderer({ blocks, pagePath, pageNumber = 1 }: BlockRendere
   return (
     <>
       {blocks.map((block, index) => {
-        const Component = blockRegistry[block.__component];
-        if (!Component) return null;
+        // The CMS may be ahead of this build and send a block it does not know.
+        const Component: BlockComponent | undefined = (
+          blockRegistry as Record<string, BlockComponent>
+        )[block.__component];
+        if (!Component) {
+          console.error(
+            `[sdui] No component for block "${block.__component}" on ${pagePath ?? "unknown page"}: it was not rendered. Run \`pnpm blocks:sync\`.`
+          );
+          return null;
+        }
         return (
           <Component
             key={`${block.__component}-${index}`}

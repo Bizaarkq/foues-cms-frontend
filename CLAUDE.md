@@ -24,6 +24,7 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 - `npx tsc --noEmit` — type-check (the verification gate).
 - `pnpm test` — vitest.
 - `pnpm lint` — eslint.
+- `pnpm blocks:sync` / `pnpm blocks:check` — regenerate / verify the block contract with the CMS.
 - Docker: this app is built by the **CMS repo's** compose file (service `foues`, sibling context `../foues-cms-frontend`). See `../foues-cms-api/CLAUDE.md` for deploy commands.
 
 ## Environment
@@ -47,7 +48,7 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 ```
 
 - `app/[[...slug]]/page.tsx` — catch-all. Resolves the path with ONE unified GraphQL query (route + page blocks + nav tree + footer), 404s on unknown routes, picks the layout (`default` | `full-width`), enforces access via `enforceRouteAccess`: `visibility === 'requires-login'` → anonymous redirected to `/login`; `route.allowed_roles` non-empty → session required AND `session.user.role.key` in the list (logged-in without the role → 404, the route is not revealed). The role comes from the JWT (zero extra queries); role changes apply on the user's next login — accepted limitation, no periodic re-fetch. **The Server Component is the authoritative access-control gate** — `proxy.ts` does no auth.
-- `lib/strapi.ts` — GraphQL client (`gql<T>()`, raw fetch, 24 h ISR + cache tags) and all queries. Strapi GraphQL returns `__typename` (e.g. `ComponentBlocksHeroLanding`), NOT `__component`; `normalizeBlocks()` converts via `TYPENAME_TO_COMPONENT` because `__typename` cannot be aliased and `__component` is not queryable.
+- `lib/strapi.ts` — GraphQL client (`gql<T>()`, raw fetch, 24 h ISR + cache tags) and all queries. Strapi GraphQL returns `__typename` (e.g. `ComponentBlocksHeroLanding`), NOT `__component`; `normalizeBlocks()` converts via the generated `TYPENAME_TO_COMPONENT` because `__typename` cannot be aliased and `__component` is not queryable.
 - **CMS failures throw.** `getPageByPath`, `getArticleBySlug` and `getMagazineIssueBySlug` return "not found" only when Strapi answered and the entry does not exist. A failed request rejects → `app/error.tsx` with a 5xx; a 404 there would make search engines drop live pages. Block-level fetches (lists, archives) still degrade to empty.
 - Fragments are stratified (GraphQL forbids recursive fragments): `LEAF_BLOCK_FRAGMENTS` (flat blocks) + `SECTION_BLOCK_FRAGMENT_L1` (`blocks.section` → `block-group.children` populated with leaf fragments). Max nesting depth 2, with cycle detection on block-group documentIds.
 - `components/sdui/registry.ts` — `__component` → React component map. Unknown components render null.
@@ -55,7 +56,13 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 
 - **Error pages**: `app/not-found.tsx` (404) and `app/error.tsx` (500, client by contract) share `components/ErrorScreen.tsx`; `app/global-error.tsx` is fully self-contained (it replaces the whole document — no globals.css, no theme vars; brand colors hardcoded with a `prefers-color-scheme` fallback). Gotcha: Next wipes the `data-foues-theme` attribute set by the pre-paint script when rendering not-found/error boundaries (verified in prod: home keeps it, 404 loses it) — ErrorScreen re-runs the pre-paint script inline AND mounts `RestoreTheme` (client) to re-apply it after hydration.
 
-**Adding/changing a block** requires ALL of: CMS schema (`../foues-cms-api/src/components/blocks/`) + page dynamic-zone entry, GraphQL fragment in `LEAF_BLOCK_FRAGMENTS`, `TYPENAME_TO_COMPONENT` entry, registry entry, TS type in `types/blocks.ts`, and the component in `components/sdui/blocks/`. Miss one and the block silently renders nothing.
+**Adding/changing a block** — `lib/generated/blocks.ts` (GraphQL fragments, `__typename` map, block uids, field names) is generated from the CMS schemas; never edit it.
+
+1. In the CMS: schema in `src/components/blocks/` and its entry in BOTH dynamic zones (`page.content` and `block-group.blocks`).
+2. Here: `pnpm blocks:sync` (reads `../foues-cms-api`, or `CMS_DIR`). A new relation also needs its field selection in `RELATIONS` (`scripts/generate-blocks.mjs`).
+3. `npx tsc --noEmit` now fails until the block has a type in `types/blocks.ts`, a component in `components/sdui/blocks/` and a registry entry. It also fails when a type declares a prop the CMS does not send.
+
+`pnpm blocks:check` fails when the generated file is behind the CMS; run it before deploying (the Docker build cannot, it has no access to the CMS repo). A block the deployed frontend does not know is skipped and logged as `[sdui] No component for block …`.
 
 ## Caching & revalidation
 

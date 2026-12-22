@@ -7,6 +7,7 @@
  * See engram bugfix: "GraphQL enum members cannot start with digit".
  */
 
+import type { BlockFields, BlockUid } from "@/lib/generated/blocks";
 import type { StrapiMedia, StrapiRichText } from "./strapi";
 import type { FormDefinition } from "./forms";
 import type {
@@ -298,14 +299,8 @@ export interface SectionProps {
 // Discriminated union — REQ-T03
 // ---------------------------------------------------------------------------
 
-/**
- * SDUIBlock — discriminated union on __component.
- *
- * Exhaustive over all 12 registered blocks. The trailing catch-all member
- * satisfies REQ-N03: unknown blocks are handled gracefully (BlockRenderer
- * returns null for unrecognised __component values).
- */
-export type SDUIBlock =
+/** Every block this frontend can render — discriminated union on __component. */
+export type KnownBlock =
   | ({ __component: "blocks.hero-landing" } & HeroLandingProps)
   | ({ __component: "blocks.hero-page" } & HeroPageProps)
   | ({ __component: "blocks.article-list" } & ArticleListProps)
@@ -331,5 +326,32 @@ export type SDUIBlock =
   | ({ __component: "blocks.accordion" } & AccordionBlockProps)
   | ({ __component: "blocks.tabs" } & TabsBlockProps)
   | ({ __component: "blocks.carousel" } & CarouselBlockProps)
-  | ({ __component: "blocks.table" } & TableBlockProps)
-  | { __component: string }; // forward-compat fallback for unknown blocks
+  | ({ __component: "blocks.table" } & TableBlockProps);
+
+/**
+ * A block as received from the CMS. The catch-all member satisfies REQ-N03:
+ * BlockRenderer skips and logs blocks this build does not know.
+ */
+export type SDUIBlock = KnownBlock | { __component: string };
+
+// ---------------------------------------------------------------------------
+// Contract with the CMS — these fail the type check when they do not hold
+// ---------------------------------------------------------------------------
+
+type MustBeNever<T extends never> = T;
+
+/** Props added by BlockRenderer instead of the CMS. */
+type RendererProps = "__component" | "pagePath" | "pageNumber";
+
+/** Blocks the CMS offers that have no type here. */
+export type UntypedBlocks = MustBeNever<Exclude<BlockUid, KnownBlock["__component"]>>;
+
+/** Props declared here that the CMS does not send, as "block.prop". */
+export type UnknownBlockProps = MustBeNever<
+  {
+    [Uid in BlockUid]: `${Uid}.${Exclude<
+      keyof Extract<KnownBlock, { __component: Uid }> & string,
+      BlockFields[Uid] | RendererProps
+    >}`;
+  }[BlockUid]
+>;
