@@ -33,6 +33,16 @@ describe("DynamicForm", () => {
     expect(action).toHaveBeenCalledWith({ formId: "f1", data: { nombre: "Ana" } });
   });
 
+  it("always confirms a submission and moves the reader to the message", async () => {
+    const action = vi.fn().mockResolvedValue({ ok: true });
+    render(<DynamicForm formDef={{ ...formDef, success_message: "" }} action={action} />);
+    fireEvent.input(screen.getByLabelText(/Nombre/), { target: { value: "Ana" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    const message = await screen.findByRole("status");
+    expect(message.textContent).toBe("Formulario enviado correctamente.");
+    expect(document.activeElement).toBe(message);
+  });
+
   it("keeps the form and its values when the request is rejected", async () => {
     submit(vi.fn().mockRejectedValue(new Error("429")));
     expect(await screen.findByRole("alert")).toHaveProperty(
