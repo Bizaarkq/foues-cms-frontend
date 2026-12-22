@@ -1,15 +1,15 @@
 import { cookies, draftMode } from "next/headers";
 import { env } from "./env";
-import { createPreviewToken, verifyPreviewToken } from "./preview-token";
+import { createPreviewPass, verifyPreviewPass } from "./preview-token";
 
 const DRAFT_COOKIE = "__prerender_bypass";
-const PASS_COOKIE = "foues-preview";
+export const PASS_COOKIE = "foues-preview";
 const PASS_TTL_MS = 60 * 60 * 1000;
 
 /**
  * A preview needs two cookies. Next's Draft Mode cookie bypasses the page
  * cache, but it is the same for everyone, never expires and covers the whole
- * site, so it proves nothing. The pass (`{token}|{path}`) is signed by this
+ * site, so it proves nothing. The pass is signed by this
  * site for one page and one hour, and is what grants access to the draft.
  */
 export async function isPreviewing(path: string): Promise<boolean> {
@@ -17,15 +17,7 @@ export async function isPreviewing(path: string): Promise<boolean> {
   if (!(await draftMode()).isEnabled) return false;
 
   const pass = (await cookies()).get(PASS_COOKIE)?.value ?? "";
-  const separator = pass.indexOf("|");
-  if (separator < 0 || pass.slice(separator + 1) !== path) return false;
-
-  return verifyPreviewToken({
-    scope: "session",
-    path,
-    token: pass.slice(0, separator),
-    secret: env.previewSecret,
-  });
+  return verifyPreviewPass(pass, path, env.previewSecret);
 }
 
 /** Call only after checking a draft link for this path. */
@@ -34,8 +26,8 @@ export async function startPreview(path: string): Promise<void> {
 
   (await draftMode()).enable();
   const expires = Date.now() + PASS_TTL_MS;
-  const token = createPreviewToken("session", path, expires, env.previewSecret);
-  await setCookie(PASS_COOKIE, `${token}|${path}`, new Date(expires));
+  const pass = createPreviewPass(path, expires, env.previewSecret);
+  await setCookie(PASS_COOKIE, pass, new Date(expires));
   await allowPlainHttp();
 }
 

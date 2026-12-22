@@ -10,6 +10,9 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { PASS_COOKIE } from '@/lib/draft-session';
+import { env } from '@/lib/env';
+import { verifyPreviewPass } from '@/lib/preview-token';
 import { hasSessionVariant, isSessionCookie, SESSION_VIEW_PREFIX } from '@/lib/session-view';
 
 // ---------------------------------------------------------------------------
@@ -34,6 +37,13 @@ function pruneStaleIps(windowStart: number): void {
   }
 }
 
+/** The visual editor renders on every pause in typing, so it is not limited. */
+function isLiveEditor({ nextUrl, cookies }: NextRequest): boolean {
+  if (nextUrl.pathname !== '/preview') return false;
+  const pass = cookies.get(PASS_COOKIE)?.value ?? '';
+  return verifyPreviewPass(pass, nextUrl.searchParams.get('path') ?? '', env.previewSecret);
+}
+
 // ---------------------------------------------------------------------------
 // Proxy function
 // ---------------------------------------------------------------------------
@@ -43,7 +53,7 @@ export function proxy(request: NextRequest): NextResponse {
   const isServerAction =
     request.method === 'POST' && request.headers.has('next-action');
 
-  if (isServerAction) {
+  if (isServerAction && !isLiveEditor(request)) {
     // Use the RIGHTMOST x-forwarded-for hop, not the leftmost: the leftmost
     // value is whatever the client sent and is trivially spoofable (an
     // attacker can rotate fake XFF values to evade the cap — notably

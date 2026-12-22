@@ -63,6 +63,45 @@ export interface BlockFields {
   "blocks.table": "title" | "description" | "data";
 }
 
+/** Every field a block receives, with the value it has when left empty. */
+export const EMPTY_BLOCKS: Record<BlockUid, Record<string, null | []>> = {
+  "blocks.hero-landing": { title: null, subtitle: null, backgroundImage: null, buttons: [] },
+  "blocks.hero-page": { title: null, subtitle: null, backgroundImage: null, gradient: null },
+  "blocks.article-list": { title: null, category_filter: null, page_size: null, card_style: null, columns: null },
+  "blocks.photo-gallery": { title: null, subtitle: null, images: [], photo_columns: null },
+  "blocks.quick-links": { title: null, ql_columns: null, links: [] },
+  "blocks.timeline": { title: null, items: [] },
+  "blocks.mission-vision": { mission_title: null, mission_text: null, vision_title: null, vision_text: null },
+  "blocks.process-steps": { title: null, steps: [] },
+  "blocks.rich-text": { content: null },
+  "blocks.cta": { title: null, description: null, buttons: [] },
+  "blocks.map": { title: null, address: null, embed_url: null, latitude: null, longitude: null },
+  "blocks.staff-section": { titulo: null, unidad: null },
+  "blocks.bullet-list": { title: null, items: [], cta: null },
+  "blocks.key-dates": { title: null, display_mode: null, items: [] },
+  "blocks.info-card": { title: null, body: null, cta: null },
+  "blocks.clinic-schedule": { clinic_name: null, hours: [], schedule_text: null },
+  "blocks.icon-strip": { title: null, links: [] },
+  "blocks.map-schedule": { clinic_name: null, address: null, embed_url: null, hours: [], schedule_text: null },
+  "blocks.section": { name: null, section_columns: null, children: [] },
+  "blocks.form": { form: null, title: null, submit_label: null },
+  "blocks.magazine-archive": { title: null, publications: [] },
+  "blocks.document-repository": { title: null, categories: [] },
+  "blocks.accordion": { title: null, items: [] },
+  "blocks.tabs": { title: null, items: [] },
+  "blocks.carousel": { title: null, slides: [], autoplay: null },
+  "blocks.table": { title: null, description: null, data: null },
+};
+
+/** Fields that point to other entries. */
+export const BLOCK_RELATIONS: Partial<Record<BlockUid, string[]>> = {
+  "blocks.staff-section": ["unidad"],
+  "blocks.section": ["children"],
+  "blocks.form": ["form"],
+  "blocks.magazine-archive": ["publications"],
+  "blocks.document-repository": ["categories"],
+};
+
 /** Every block except blocks.section, which nests these and is queried by hand. */
 export const LEAF_BLOCK_FRAGMENTS = /* GraphQL */ `
   ... on ComponentBlocksHeroLanding {

@@ -12,7 +12,7 @@ export function isSessionCookie(name: string): boolean {
   return SESSION_COOKIE.test(name);
 }
 
-const WITHOUT_VARIANT = /^\/(api|login|_next|sitemap\.xml|robots\.txt)(\/|$)/;
+const WITHOUT_VARIANT = /^\/(api|login|preview|_next|sitemap\.xml|robots\.txt)(\/|$)/;
 
 /** True for the pages that exist in both variants. */
 export function hasSessionVariant(pathname: string): boolean {

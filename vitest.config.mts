@@ -9,6 +9,7 @@ export default defineConfig({
     include: ["tests/**/*.test.{ts,tsx}"],
     // lib/env.ts fails fast on missing variables; none of these are real.
     env: {
+      PREVIEW_SECRET: "test-preview-secret",
       STRAPI_URL: "http://cms.test:1337",
       STRAPI_PUBLIC_URL: "http://cms.test",
       STRAPI_API_TOKEN: "test",
