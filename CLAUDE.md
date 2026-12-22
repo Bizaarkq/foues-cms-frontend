@@ -76,8 +76,9 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 
 ## Draft preview
 
-- The "Preview" button on a page in the CMS opens `/api/preview?path&status&token`. The token is an HMAC of path + expiry (10 min) made with `PREVIEW_SECRET` (optional env, shared with the CMS; unset = every link is rejected). Signing lives in `../foues-cms-api/src/utils/preview-url.ts`, checking in `lib/preview-token.ts`; both test suites pin the same signature.
-- The route enables Next's Draft Mode. While it is on, `getPageByPath(path, { draft: true })` reads `status: DRAFT` with `no-store`, and the route access gate is skipped: editors already read that content in the CMS. `DraftBanner` shows the exit link.
+- The "Preview" button on a page in the CMS opens `/api/preview?path&status&token`. The token is an HMAC of status + path + expiry (10 min) made with `PREVIEW_SECRET` (optional env, shared with the CMS; unset = every link is rejected). Signing lives in `../foues-cms-api/src/utils/preview-url.ts`, checking in `lib/preview-token.ts`; both test suites pin the same signature.
+- A valid draft link starts a preview of **that page only, for one hour** (`lib/draft-session.ts`). Always ask `isPreviewing(path)`, never `draftMode().isEnabled`: Next's cookie only bypasses the page cache; it is the same for everyone and covers the whole site. The signed `foues-preview` cookie is what grants access.
+- While previewing, `getPageByPath(path, { draft: true })` reads `status: DRAFT` with `no-store`, and the route access gate is skipped: editors already read that content in the CMS. `DraftBanner` shows the exit link. Links to other pages show the published site with its normal gate.
 - `lib/draft-session.ts` re-issues the Draft Mode cookie without `Secure` when the site runs on plain HTTP (test server); browsers would drop it otherwise.
 - The admin embeds the site in an iframe, so the site must allow `CMS_DOMAIN` in `frame-ancestors` if that header is ever sent.
 

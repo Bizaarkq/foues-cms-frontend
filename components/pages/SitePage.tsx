@@ -28,10 +28,10 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { draftMode } from "next/headers";
 import { getPageByPath } from "@/lib/strapi";
 import { routeAccess } from "@/lib/route-access";
 import type { Viewer } from "@/lib/viewer";
+import { isPreviewing } from "@/lib/draft-session";
 import { mediaUrl } from "@/lib/media";
 import { childPath } from "@/lib/paths";
 import {
@@ -47,10 +47,14 @@ import { BlockRenderer } from "@/components/sdui/BlockRenderer";
 import type { PageQueryResult, RouteData } from "@/types/page";
 import type { StrapiMedia } from "@/types/strapi";
 
-async function enforceRouteAccess(route: RouteData, viewer: Viewer): Promise<void> {
+async function enforceRouteAccess(
+  route: RouteData,
+  path: string,
+  viewer: Viewer
+): Promise<void> {
   // Editors preview from the CMS, where they can already read this content,
-  // and may have no account on the site. Draft Mode needs a CMS-signed link.
-  if ((await draftMode()).isEnabled) return;
+  // and may have no account on the site. The pass covers only this path.
+  if (await isPreviewing(path)) return;
 
   const access = routeAccess(route, viewer);
   if (access === "login") redirect("/login");
@@ -81,8 +85,7 @@ type ResolvedPath =
 const resolvePath = cache(async (path: string): Promise<ResolvedPath> => {
   const segments = path.split("/").filter(Boolean);
 
-  const { isEnabled: draft } = await draftMode();
-  const data = await getPageByPath(path, { draft });
+  const data = await getPageByPath(path, { draft: await isPreviewing(path) });
 
   if (data.route && data.route.page) {
     return { kind: "page", data, path };
@@ -99,7 +102,9 @@ const resolvePath = cache(async (path: string): Promise<ResolvedPath> => {
     }
 
     const parentPath = "/" + segments.slice(0, -2).join("/");
-    const parentData = await getPageByPath(parentPath, { draft });
+    const parentData = await getPageByPath(parentPath, {
+      draft: await isPreviewing(parentPath),
+    });
     const parentPage = parentData.route?.page;
 
     if (parentData.route && parentPage) {
@@ -210,7 +215,7 @@ export async function SitePage({ params, viewer }: SitePageProps & { viewer: Vie
     case "page": {
       // Spec B — "Server Component Visibility Enforcement"
       // Proxy does no auth; this is the authoritative CMS-driven gate.
-      await enforceRouteAccess(resolved.data.route!, viewer);
+      await enforceRouteAccess(resolved.data.route!, resolved.path, viewer);
       return renderPage(resolved.data, resolved.path, 1, viewer);
     }
 
@@ -219,7 +224,7 @@ export async function SitePage({ params, viewer }: SitePageProps & { viewer: Vie
       if (resolved.pageNumber === 1) redirect(resolved.path);
 
       // Virtual pages inherit the parent route's visibility/role gate.
-      await enforceRouteAccess(resolved.data.route!, viewer);
+      await enforceRouteAccess(resolved.data.route!, resolved.path, viewer);
       return renderPage(resolved.data, resolved.path, resolved.pageNumber, viewer);
     }
 
@@ -248,7 +253,7 @@ async function renderPage(
   const hasHeroH1 = content.some(
     (b) => b.__component === "blocks.hero-landing" || b.__component === "blocks.hero-page"
   );
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isPreviewing(path);
   const srTitle = hasHeroH1 ? null : <h1 className="sr-only">{page.title}</h1>;
 
   if (layout === "full-width") {

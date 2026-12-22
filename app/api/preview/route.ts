@@ -1,24 +1,27 @@
 /**
  * GET /api/preview?path&status&token — entry point of the "Preview" button in
- * the CMS. Checks the signed link, switches Draft Mode and opens the page.
+ * the CMS. Checks the signed link, starts or ends the preview and opens the page.
  */
 
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
-import { setDraftSession } from "@/lib/draft-session";
+import { endPreview, startPreview } from "@/lib/draft-session";
 import { env } from "@/lib/env";
 import { verifyPreviewToken } from "@/lib/preview-token";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const path = params.get("path") ?? "";
+  const scope = params.get("status") === "published" ? "published" : "draft";
+  const token = params.get("token") ?? "";
 
   // "//host" would redirect to another site.
   const isLocalPath = path.startsWith("/") && !path.startsWith("//");
-  if (!isLocalPath || !verifyPreviewToken(path, params.get("token") ?? "", env.previewSecret)) {
+  if (!isLocalPath || !verifyPreviewToken({ scope, path, token, secret: env.previewSecret })) {
     return new Response("El enlace de vista previa no es válido o ya venció.", { status: 401 });
   }
 
-  await setDraftSession(params.get("status") !== "published");
+  if (scope === "draft") await startPreview(path);
+  else await endPreview();
   redirect(path);
 }

@@ -1,41 +1,47 @@
 import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { verifyPreviewToken } from "@/lib/preview-token";
+import { createPreviewToken, verifyPreviewToken } from "@/lib/preview-token";
 import { getPageByPath } from "@/lib/strapi";
 
 const SECRET = "s3cret";
 const NOW = 1_800_000_000_000;
 
-function sign(path: string, expires: number, secret = SECRET) {
-  const signature = createHmac("sha256", secret).update(`${path}\n${expires}`).digest("hex");
+function sign(path: string, expires: number, secret = SECRET, scope = "draft") {
+  const signature = createHmac("sha256", secret).update(`${scope}\n${path}\n${expires}`).digest("hex");
   return `${expires}.${signature}`;
 }
 
 describe("verifyPreviewToken", () => {
+  const verify = (token: string, secret: string | null = SECRET) =>
+    verifyPreviewToken({ scope: "draft", path: "/posgrado", token, secret, now: NOW });
+
   it("accepts a token signed for this path", () => {
-    expect(verifyPreviewToken("/posgrado", sign("/posgrado", NOW + 1000), SECRET, NOW)).toBe(true);
+    expect(verify(sign("/posgrado", NOW + 1000))).toBe(true);
   });
 
   it.each([
     ["another path", sign("/", NOW + 1000)],
     ["another secret", sign("/posgrado", NOW + 1000, "x")],
+    ["a published link", sign("/posgrado", NOW + 1000, SECRET, "published")],
+    ["a session token", createPreviewToken("session", "/posgrado", NOW + 1000, SECRET)],
     ["an expired token", sign("/posgrado", NOW - 1)],
     ["an edited expiry", `${NOW + 9999}.${sign("/posgrado", NOW + 1000).split(".")[1]}`],
     ["garbage", "nope"],
     ["an empty token", ""],
   ])("rejects %s", (_name, token) => {
-    expect(verifyPreviewToken("/posgrado", token, SECRET, NOW)).toBe(false);
+    expect(verify(token)).toBe(false);
   });
 
   it("rejects everything when no secret is configured", () => {
-    expect(verifyPreviewToken("/", sign("/", NOW + 1000, ""), null, NOW)).toBe(false);
+    expect(verify(sign("/posgrado", NOW + 1000, ""), null)).toBe(false);
   });
 
   // Keep in sync with foues-cms-api/tests/preview-url.test.ts
   it("matches the signature the CMS generates", () => {
-    const token =
-      "1800000000000.6696d72d4e8d112b5f7b3e07910f86bda1d64ccc5030af833306e28f29362bb6";
-    expect(verifyPreviewToken("/posgrado", token, SECRET, NOW - 1)).toBe(true);
+    const token = "1800000000000.9587bbd1980bcdfdc75e360b167f9de777934574ed8cc069fd63f098ee16cce6";
+    expect(
+      verifyPreviewToken({ scope: "draft", path: "/posgrado", token, secret: SECRET, now: NOW - 1 })
+    ).toBe(true);
   });
 });
 
