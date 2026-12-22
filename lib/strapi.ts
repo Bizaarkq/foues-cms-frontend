@@ -1032,7 +1032,9 @@ export const getDocumentCategoryForUpload = cache(
         `${env.strapi.url}/api/document-categories/${encodeURIComponent(documentId)}` +
           `?populate[allowed_roles]=true&populate[upload_roles]=true`,
         {
-          headers: { Authorization: `Bearer ${env.documentToken}` },
+          // Not documentToken: it cannot read roles, and Strapi then omits
+          // the role fields without an error.
+          headers: { Authorization: `Bearer ${env.strapi.token}` },
           cache: "no-store",
           signal: AbortSignal.timeout(10_000),
         }
@@ -1041,6 +1043,10 @@ export const getDocumentCategoryForUpload = cache(
 
       const json = (await res.json()) as RawDocumentCategoryForUpload;
       if (!json.data) return null;
+      // Unknown is not the same as unrestricted.
+      if (!json.data.allowed_roles || !json.data.upload_roles) {
+        throw new Error("the CMS did not return the category roles");
+      }
 
       return {
         uploadEnabled: json.data.upload_enabled,
