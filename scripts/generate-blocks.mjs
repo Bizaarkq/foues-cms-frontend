@@ -74,6 +74,11 @@ export function generateBlocks(cmsDir, relations = RELATIONS) {
       }
     });
 
+  const isList = ({ type, repeatable, multiple, relation }) =>
+    (type === "component" && repeatable) ||
+    (type === "media" && multiple) ||
+    (type === "relation" && /Many$/.test(relation));
+
   const pageBlocks = zoneOf("page", "content");
   const leafBlocks = pageBlocks.filter((uid) => uid !== SECTION);
 
@@ -114,6 +119,28 @@ ${pageBlocks
     return `  "${uid}": ${names.join(" | ") || "never"};\n`;
   })
   .join("")}}
+
+/** Every field a block receives, with the value it has when left empty. */
+export const EMPTY_BLOCKS: Record<BlockUid, Record<string, null | []>> = {
+${pageBlocks
+  .map((uid) => {
+    const fields = Object.entries(attributesOf(uid)).map(
+      ([name, attribute]) => `${name}: ${isList(attribute) ? "[]" : "null"}`
+    );
+    return `  "${uid}": { ${fields.join(", ")} },\n`;
+  })
+  .join("")}};
+
+/** Fields that point to other entries. */
+export const BLOCK_RELATIONS: Partial<Record<BlockUid, string[]>> = {
+${pageBlocks
+  .map((uid) => {
+    const names = Object.entries(attributesOf(uid))
+      .filter(([, attribute]) => attribute.type === "relation")
+      .map(([name]) => `"${name}"`);
+    return names.length > 0 ? `  "${uid}": [${names.join(", ")}],\n` : "";
+  })
+  .join("")}};
 
 /** Every block except ${SECTION}, which nests these and is queried by hand. */
 export const LEAF_BLOCK_FRAGMENTS = /* GraphQL */ \`

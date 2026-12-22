@@ -20,6 +20,17 @@ export function createPreviewToken(
   return `${expires}.${sign(scope, path, String(expires), secret).toString("hex")}`;
 }
 
+/** Value of the cookie that lets one browser preview one page: `{token}|{path}`. */
+export function createPreviewPass(path: string, expires: number, secret: string): string {
+  return `${createPreviewToken("session", path, expires, secret)}|${path}`;
+}
+
+export function verifyPreviewPass(pass: string, path: string, secret: string | null): boolean {
+  const separator = pass.indexOf("|");
+  if (separator < 0 || pass.slice(separator + 1) !== path) return false;
+  return verifyPreviewToken({ scope: "session", path, token: pass.slice(0, separator), secret });
+}
+
 interface PreviewTokenCheck {
   scope: PreviewScope;
   path: string;

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const extraHeaders = vi.hoisted((): Record<string, string> => ({}));
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers({ "x-forwarded-for": "10.0.0.1" }),
+  headers: async () => new Headers({ "x-forwarded-for": "10.0.0.1", ...extraHeaders }),
 }));
 
 import { submitForm } from "@/app/actions/submit-form";
@@ -44,6 +45,14 @@ describe("submitForm", () => {
     const result = await submitForm({ formId: "f1", data: { nombre: "" } });
     expect(result).toMatchObject({ ok: false, fieldErrors: { nombre: "nombre es requerido" } });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses requests of the visual editor, which have no rate limit", async () => {
+    extraHeaders["x-live-editor"] = "1";
+    const result = await submitForm({ formId: "f1", data: { nombre: "Ana" } });
+    delete extraHeaders["x-live-editor"];
+    expect(result.ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("reports a failed save", async () => {

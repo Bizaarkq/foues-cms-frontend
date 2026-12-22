@@ -1,6 +1,7 @@
 /**
- * GET /api/preview?path&status&token — entry point of the "Preview" button in
+ * GET /api/preview?path&status&token[&live] — entry point of the "Preview" button in
  * the CMS. Checks the signed link, starts or ends the preview and opens the page.
+ * With `live`, a draft opens in the visual editor view (app/preview).
  */
 
 import { redirect } from "next/navigation";
@@ -23,5 +24,8 @@ export async function GET(request: NextRequest) {
 
   if (scope === "draft") await startPreview(path);
   else await endPreview();
+  if (scope === "draft" && params.has("live")) {
+    redirect(`/preview?${new URLSearchParams({ path })}`);
+  }
   redirect(path);
 }

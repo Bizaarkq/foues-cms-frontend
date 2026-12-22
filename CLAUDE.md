@@ -82,6 +82,13 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 - `lib/draft-session.ts` re-issues the Draft Mode cookie without `Secure` when the site runs on plain HTTP (test server); browsers would drop it otherwise.
 - The admin embeds the site in an iframe, so the site must allow `CMS_DOMAIN` in `frame-ancestors` if that header is ever sent.
 
+## Visual editor (live view)
+
+- `/preview?path=…` shows a draft inside the real layout and follows the CMS form while someone types. It is embedded by the `visual-editor` plugin of foues-cms-api and opened through `/api/preview?…&live=1`, so it needs the same per-page pass as a draft preview.
+- The plugin posts the unsaved blocks; `LivePreview` accepts messages only from `STRAPI_PUBLIC_URL`'s origin and its parent window. `renderLiveBlocks` (Server Action, gated by `isPreviewing(path)`) renders them with the real components. `/preview` requests with a valid pass skip the Server Action rate limit in `proxy.ts` and carry `LIVE_EDITOR_HEADER`: **every Server Action that writes data must refuse that header**, as `submitForm` does.
+- `mergeLiveContent` (`lib/live-content.ts`) gives each block the fields of the generated contract (`EMPTY_BLOCKS`) and takes relations from the saved draft (`BLOCK_RELATIONS`): the form only holds relation ids, so **a changed relation shows after saving**.
+- The message shape is shared with `src/plugins/visual-editor/admin/src/liveBlocks.ts` in the CMS; change both together.
+
 ## Auth
 
 - `lib/auth.ts` — NextAuth v5, Google provider, JWT session (no DB). `signIn` callback rejects any account not ending in `@ues.edu.sv`.

@@ -10,6 +10,10 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { PASS_COOKIE } from '@/lib/draft-session';
+import { env } from '@/lib/env';
+import { LIVE_EDITOR_HEADER } from '@/lib/live-editor';
+import { verifyPreviewPass } from '@/lib/preview-token';
 import { hasSessionVariant, isSessionCookie, SESSION_VIEW_PREFIX } from '@/lib/session-view';
 
 // ---------------------------------------------------------------------------
@@ -34,6 +38,13 @@ function pruneStaleIps(windowStart: number): void {
   }
 }
 
+/** The visual editor renders on every pause in typing, so it is not limited. */
+function isLiveEditor({ nextUrl, cookies }: NextRequest): boolean {
+  if (nextUrl.pathname !== '/preview') return false;
+  const pass = cookies.get(PASS_COOKIE)?.value ?? '';
+  return verifyPreviewPass(pass, nextUrl.searchParams.get('path') ?? '', env.previewSecret);
+}
+
 // ---------------------------------------------------------------------------
 // Proxy function
 // ---------------------------------------------------------------------------
@@ -42,6 +53,12 @@ export function proxy(request: NextRequest): NextResponse {
   // --- Rate limiter (Server Actions only) ---
   const isServerAction =
     request.method === 'POST' && request.headers.has('next-action');
+
+  if (isServerAction && isLiveEditor(request)) {
+    const headers = new Headers(request.headers);
+    headers.set(LIVE_EDITOR_HEADER, '1');
+    return NextResponse.next({ request: { headers } });
+  }
 
   if (isServerAction) {
     // Use the RIGHTMOST x-forwarded-for hop, not the leftmost: the leftmost

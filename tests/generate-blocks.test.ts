@@ -69,4 +69,25 @@ describe("generateBlocks", () => {
     put("components/blocks/section.json", { attributes: {} });
     expect(() => generateBlocks(cms, {})).toThrow("blocks.cta");
   });
+
+  it("describes the empty value of each field and which ones are relations", () => {
+    zones(["blocks.form"]);
+    put("components/blocks/form.json", {
+      attributes: {
+        title: { type: "string" },
+        photo: { type: "media" },
+        photos: { type: "media", multiple: true },
+        items: { type: "component", component: "elements.button", repeatable: true },
+        form: { type: "relation", relation: "oneToOne", target: "api::form.form" },
+        groups: { type: "relation", relation: "oneToMany", target: "api::form.form" },
+      },
+    });
+    put("components/elements/button.json", { attributes: { label: { type: "string" } } });
+
+    const source = generateBlocks(cms, { "blocks.form.form": "id", "blocks.form.groups": "id" });
+    expect(source).toContain(
+      '"blocks.form": { title: null, photo: null, photos: [], items: [], form: null, groups: [] },'
+    );
+    expect(source).toContain('"blocks.form": ["form", "groups"],');
+  });
 });
