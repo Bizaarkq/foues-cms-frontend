@@ -21,3 +21,14 @@ export function routeAccess(route: RouteGate, viewer: Viewer): "allow" | "login"
   const role = viewerRole(viewer);
   return role !== null && route.allowedRoles.includes(role) ? "allow" : "not-found";
 }
+
+/** Not a valid Strapi uid, so no session role can match it. */
+const ROLE_WITHOUT_KEY = "?";
+
+/**
+ * Keys of an allowed-roles relation. A role without a key stays in the list:
+ * dropping it would leave an empty list, which means "no restriction".
+ */
+export function roleKeys(roles: readonly { key: string | null }[]): string[] {
+  return roles.map((role) => role.key || ROLE_WITHOUT_KEY);
+}

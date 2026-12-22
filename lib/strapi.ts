@@ -25,6 +25,7 @@ import type { SDUIBlock, BlockGroupContent, ArticleCategoryFilter } from "@/type
 import type { Article, DocumentCategory, RepoDocument } from "@/types/collections";
 import type { ButtonVariant } from "@/types/elements";
 import type { StrapiMedia } from "@/types/strapi";
+import { roleKeys } from "@/lib/route-access";
 import { env } from "./env";
 import { LEAF_BLOCK_FRAGMENTS, TYPENAME_TO_COMPONENT } from "./generated/blocks";
 import { cache } from "react";
@@ -436,9 +437,8 @@ function normalizeVisibility(
     : 'public';
 }
 
-/** Flattens the allowed_roles relation to role keys, dropping never-generated uids. */
 function mapAllowedRoles(roles: RawAllowedRoles | undefined): string[] {
-  return (roles ?? []).flatMap((r) => (r.key ? [r.key] : []));
+  return roleKeys(roles ?? []);
 }
 
 function mapRouteNode(r: RawRouteNode): RouteNavItem {
@@ -1032,7 +1032,9 @@ export const getDocumentCategoryForUpload = cache(
         `${env.strapi.url}/api/document-categories/${encodeURIComponent(documentId)}` +
           `?populate[allowed_roles]=true&populate[upload_roles]=true`,
         {
-          headers: { Authorization: `Bearer ${env.documentToken}` },
+          // Not documentToken: it cannot read roles, and Strapi then omits
+          // the role fields without an error.
+          headers: { Authorization: `Bearer ${env.strapi.token}` },
           cache: "no-store",
           signal: AbortSignal.timeout(10_000),
         }
@@ -1041,6 +1043,10 @@ export const getDocumentCategoryForUpload = cache(
 
       const json = (await res.json()) as RawDocumentCategoryForUpload;
       if (!json.data) return null;
+      // Unknown is not the same as unrestricted.
+      if (!json.data.allowed_roles || !json.data.upload_roles) {
+        throw new Error("the CMS did not return the category roles");
+      }
 
       return {
         uploadEnabled: json.data.upload_enabled,

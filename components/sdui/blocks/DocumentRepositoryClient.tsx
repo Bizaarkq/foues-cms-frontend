@@ -23,6 +23,7 @@ import { Download, SearchX } from "lucide-react";
 import { matchesSearch } from "@/lib/search";
 import { BlockSearchInput } from "@/components/sdui/BlockSearchInput";
 import { EmptyState } from "@/components/sdui/EmptyState";
+import { formatDate } from "@/lib/format-date";
 import DocumentUploadSection from "@/components/sdui/blocks/DocumentUploadSection";
 
 // ---------------------------------------------------------------------------
@@ -185,11 +186,7 @@ function CategorySection({
             <span className="flex shrink-0 items-baseline gap-4">
               <span className="hidden text-xs tabular-nums text-[var(--color-foues-text-muted)] sm:inline">
                 {doc.publishedAt &&
-                  new Date(doc.publishedAt).toLocaleDateString("es-SV", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
+                  formatDate(doc.publishedAt, { year: "numeric", month: "short", day: "numeric" })}
                 {formatFileSize(doc.fileSize) && ` · ${formatFileSize(doc.fileSize)}`}
               </span>
             </span>

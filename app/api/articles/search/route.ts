@@ -13,6 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { formatDate } from "@/lib/format-date";
 import { searchArticles, type ArticleSearchHit } from "@/lib/strapi";
 
 const MIN_QUERY_LENGTH = 2;
@@ -55,11 +56,7 @@ function formatDateLabel(hit: ArticleSearchHit): string | null {
   const iso =
     hit.category === "event" && hit.event_date ? hit.event_date : hit.publishedAt;
   if (!iso) return null;
-  return new Intl.DateTimeFormat("es-SV", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(iso));
+  return formatDate(iso);
 }
 
 export async function GET(request: NextRequest) {

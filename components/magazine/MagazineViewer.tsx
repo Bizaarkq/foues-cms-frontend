@@ -15,6 +15,7 @@
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { getCachedMagazineIssue } from "@/lib/cached";
+import { formatDate } from "@/lib/format-date";
 import { env } from "@/lib/env";
 import type { Viewer } from "@/lib/viewer";
 import type { NavbarData, FooterData } from "@/types/page";
@@ -67,10 +68,7 @@ export async function MagazineViewer({ slug, navbar, footer, viewer }: MagazineV
   }));
 
   const formattedDate = issue.date
-    ? new Date(issue.date).toLocaleDateString("es-SV", {
-        year: "numeric",
-        month: "long",
-      })
+    ? formatDate(issue.date, { year: "numeric", month: "long" })
     : null;
 
   return (

@@ -20,6 +20,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { env } from "@/lib/env";
+import { roleKeys } from "@/lib/route-access";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,8 @@ interface StrapiRole {
 }
 
 interface StrapiCategory {
-  allowed_roles: StrapiRole[] | null;
+  /** Missing when the token cannot read roles. */
+  allowed_roles?: StrapiRole[] | null;
 }
 
 interface StrapiDocument {
@@ -125,7 +127,9 @@ export async function GET(
       `${env.strapi.url}/api/documents/${encodeURIComponent(documentId)}` +
         `?populate[file]=true&populate[category][populate][allowed_roles]=true`,
       {
-        headers: { Authorization: `Bearer ${env.documentToken}` },
+        // Not documentToken: it cannot read roles, and Strapi then omits
+        // allowed_roles without an error.
+        headers: { Authorization: `Bearer ${env.strapi.token}` },
         cache: "no-store",
         signal: AbortSignal.timeout(10_000),
       }
@@ -149,9 +153,13 @@ export async function GET(
   // Role gate — empty allowed_roles = any logged-in user. A mismatch is a
   // plain 404, never 403: the route must not reveal that the document exists
   // (design doc §"Downloads: token-holding proxy", step 3).
-  const allowedRoles = (doc.category?.allowed_roles ?? []).flatMap((r) =>
-    r.key ? [r.key] : []
-  );
+  const roles = doc.category?.allowed_roles;
+  if (!roles) {
+    // Unknown is not the same as unrestricted.
+    console.error(`[documents] The CMS did not return the roles of document ${documentId}`);
+    return new Response("Documento no encontrado.", { status: 404 });
+  }
+  const allowedRoles = roleKeys(roles);
   if (allowedRoles.length > 0) {
     const roleKey = session.user?.role?.key ?? null;
     if (roleKey === null || !allowedRoles.includes(roleKey)) {

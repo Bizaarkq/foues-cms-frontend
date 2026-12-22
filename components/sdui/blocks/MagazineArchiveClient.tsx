@@ -16,6 +16,7 @@ import Link from "next/link";
 import { BookOpen, SearchX } from "lucide-react";
 import { matchesSearch } from "@/lib/search";
 import { BlockSearchInput } from "@/components/sdui/BlockSearchInput";
+import { formatDate } from "@/lib/format-date";
 import { EmptyState } from "@/components/sdui/EmptyState";
 
 export interface ArchiveIssue {
@@ -116,10 +117,7 @@ export function MagazineArchiveClient({ issues }: { issues: ArchiveIssue[] }) {
                       className="text-xs"
                       style={{ color: "var(--color-foues-text-secondary)" }}
                     >
-                      {new Date(issue.date).toLocaleDateString("es-SV", {
-                        year: "numeric",
-                        month: "long",
-                      })}
+                      {formatDate(issue.date, { year: "numeric", month: "long" })}
                     </span>
                   )}
                 </div>

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { routeAccess } from "@/lib/route-access";
 import { getArticleBySlug, getMagazineIssueBySlug, getPageByPath } from "@/lib/strapi";
 
 const fetchMock = vi.fn();
@@ -32,6 +33,15 @@ it("still reports an unknown path as a missing route", async () => {
     Response.json({ data: { routeByPath: [], navTree: [], mobileNavbar: null, footer: null } })
   );
   expect((await getPageByPath("/nada")).route).toBeNull();
+});
+
+it("keeps a page closed when its only role has no key", async () => {
+  const route = { documentId: "r", path: "/x", label: "X", visibility: "public", allowed_roles: [{ key: null }], page: null };
+  fetchMock.mockResolvedValue(
+    Response.json({ data: { routeByPath: [route], navTree: [], mobileNavbar: null, footer: null } })
+  );
+  const loaded = (await getPageByPath("/x")).route!;
+  expect(routeAccess(loaded, null)).toBe("login");
 });
 
 it("still reports an unknown article as null", async () => {

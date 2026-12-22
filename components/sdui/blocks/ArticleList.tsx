@@ -19,6 +19,7 @@ import { CARD_COMPONENTS, CardDefault } from "@/components/sdui/elements/cards";
 import { PaginationNav } from "@/components/sdui/elements/PaginationNav";
 import type { ArticleListProps } from "@/types/blocks";
 import type { Article } from "@/types/collections";
+import { formatDate } from "@/lib/format-date";
 import type { CardElement } from "@/types/elements";
 
 /** Fecha es-SV para el chip de la tarjeta (event_date si es evento, si no publishedAt). */
@@ -28,11 +29,7 @@ function formatCardDate(article: Article): string | null {
       ? article.event_date
       : article.publishedAt;
   if (!iso) return null;
-  return new Intl.DateTimeFormat("es-SV", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(iso));
+  return formatDate(iso);
 }
 
 function toCard(article: Article): CardElement {

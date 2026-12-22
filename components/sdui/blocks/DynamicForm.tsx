@@ -46,6 +46,9 @@ const REQUEST_FAILED_MESSAGE =
 const FORM_CHANGED_MESSAGE =
   "El formulario cambió. Recarga la página para completar los campos nuevos.";
 
+const SUCCESS_MESSAGE = "Formulario enviado correctamente.";
+const focus = (element: HTMLElement | null) => element?.focus();
+
 type Status = "idle" | "submitting" | "success" | "error";
 
 interface Props {
@@ -94,7 +97,13 @@ export default function DynamicForm({ formDef, action }: Props) {
   }
 
   if (status === "success") {
-    return <p className="text-[var(--color-foues-state-success)] font-medium">{formDef.success_message}</p>;
+    // The message replaces the form, which can leave the reader further down
+    // the page; focusing it scrolls to it and announces it.
+    return (
+      <p ref={focus} role="status" tabIndex={-1} className="scroll-mt-32 text-[var(--color-foues-state-success)] font-medium outline-none">
+        {formDef.success_message || SUCCESS_MESSAGE}
+      </p>
+    );
   }
 
   return (
