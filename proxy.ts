@@ -1,21 +1,23 @@
 /**
  * proxy.ts — Next.js 16 proxy (previously middleware.ts).
  *
- * Responsibility: Server-Action rate limiter.
- * Limits POST requests carrying the next-action header to 5 per minute per IP.
+ * Responsibilities: Server-Action rate limiter, and sending visitors with a
+ * session cookie to the per-request variant of the page (public pages are cached).
+ * Limits POST requests carrying the next-action header to 30 per minute per IP — campus users share one public IP.
  *
  * Auth enforcement lives in the Server Component (app/[[...slug]]/page.tsx)
  * after getPageByPath() resolves route.visibility from Strapi.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { hasSessionVariant, isSessionCookie, SESSION_VIEW_PREFIX } from '@/lib/session-view';
 
 // ---------------------------------------------------------------------------
 // Rate limiter state (Server Actions only)
 // ---------------------------------------------------------------------------
 
 const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQUESTS = 5;
+const RATE_MAX_REQUESTS = 30;
 const timestamps = new Map<string, number[]>();
 let lastCleanup = 0;
 
@@ -44,7 +46,7 @@ export function proxy(request: NextRequest): NextResponse {
   if (isServerAction) {
     // Use the RIGHTMOST x-forwarded-for hop, not the leftmost: the leftmost
     // value is whatever the client sent and is trivially spoofable (an
-    // attacker can rotate fake XFF values to evade the 5/min cap — notably
+    // attacker can rotate fake XFF values to evade the cap — notably
     // relevant now that Server Actions accept bodies up to 16 MB). The
     // rightmost value is appended by our own trusted reverse proxy and
     // cannot be forged by the client.
@@ -71,6 +73,25 @@ export function proxy(request: NextRequest): NextResponse {
 
     reqs.push(now);
     timestamps.set(ip, reqs);
+  }
+
+  // --- Session variant ---
+  const { pathname } = request.nextUrl;
+
+  // Internal prefix: only reachable through the rewrite below.
+  if (pathname === SESSION_VIEW_PREFIX || pathname.startsWith(`${SESSION_VIEW_PREFIX}/`)) {
+    return new NextResponse(null, { status: 404 });
+  }
+
+  // Routing only, not authentication: the cookie is not verified here. The
+  // variant validates it, and an invalid one renders the anonymous page.
+  if (
+    hasSessionVariant(pathname) &&
+    request.cookies.getAll().some(({ name }) => isSessionCookie(name))
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === '/' ? SESSION_VIEW_PREFIX : `${SESSION_VIEW_PREFIX}${pathname}`;
+    return NextResponse.rewrite(url);
   }
 
   return NextResponse.next();

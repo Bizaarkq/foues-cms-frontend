@@ -40,6 +40,13 @@ export function parseISODate(s: string): Date {
   return new Date(s + "T00:00:00");
 }
 
+/** Local calendar date as YYYY-MM-DD. */
+export function currentDate(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 /** Convert JS getDay() (0=Sun…6=Sat) to Monday-start offset (0=Mon…6=Sun). */
 export function getMondayOffset(jsDay: number): number {
   return (jsDay + 6) % 7;

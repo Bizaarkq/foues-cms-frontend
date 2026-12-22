@@ -6,6 +6,7 @@ import { KeyDatesCalendarClient } from "@/components/sdui/blocks/KeyDatesCalenda
 import {
   CATEGORY_COLOR,
   CATEGORY_LABEL,
+  currentDate,
   formatDateRange,
   parseISODate,
 } from "./key-dates-utils";
@@ -101,7 +102,7 @@ export default function KeyDates({ title, display_mode, items }: KeyDatesProps) 
         )}
 
         {effectiveMode === "calendar" ? (
-          <KeyDatesCalendarClient items={items} />
+          <KeyDatesCalendarClient items={items} renderedOn={currentDate()} />
         ) : (
           <DateList items={items} />
         )}

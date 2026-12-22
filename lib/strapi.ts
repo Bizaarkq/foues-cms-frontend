@@ -26,6 +26,7 @@ import type { Article, DocumentCategory, RepoDocument } from "@/types/collection
 import type { ButtonVariant } from "@/types/elements";
 import type { StrapiMedia } from "@/types/strapi";
 import { env } from "./env";
+import { LEAF_BLOCK_FRAGMENTS, TYPENAME_TO_COMPONENT } from "./generated/blocks";
 import { cache } from "react";
 
 // ---------------------------------------------------------------------------
@@ -40,13 +41,14 @@ import { cache } from "react";
  * @param nextOpts  - Optional `next` override merged over `{ revalidate: 86400 }`.
  *                    Pass `{ tags: [...] }` to enable on-demand revalidation via
  *                    revalidateTag(). Spec C — "Cache Tags on Strapi Fetches".
+ *                    Pass "no-store" for drafts, which must never be cached.
  * @returns Typed `data` field from the GraphQL response
  * @throws Error on non-2xx HTTP status or GraphQL `errors`
  */
 export async function gql<T>(
   query: string,
   variables?: Record<string, unknown>,
-  nextOpts?: { revalidate?: number; tags?: string[] }
+  nextOpts?: { revalidate?: number; tags?: string[] } | "no-store"
 ): Promise<T> {
   const res = await fetch(`${env.strapi.url}/graphql`, {
     method: "POST",
@@ -57,7 +59,9 @@ export async function gql<T>(
     body: JSON.stringify({ query, variables }),
     // 24h time-based ISR — Decision #9
     // Source: node_modules/next/dist/docs/.../fetch.md §options.next.revalidate
-    next: { revalidate: 86400, ...nextOpts },
+    ...(nextOpts === "no-store"
+      ? { cache: "no-store" as const }
+      : { next: { revalidate: 86400, ...nextOpts } }),
   });
 
   if (!res.ok) {
@@ -80,36 +84,6 @@ export async function gql<T>(
 // We convert them to Strapi uid format (e.g. "blocks.hero-landing") so that
 // the TS discriminated union and block registry use the stable "blocks.X" key.
 // ---------------------------------------------------------------------------
-
-/** Maps Strapi GraphQL globalId to Strapi component uid. */
-const TYPENAME_TO_COMPONENT: Record<string, string> = {
-  ComponentBlocksHeroLanding: "blocks.hero-landing",
-  ComponentBlocksHeroPage: "blocks.hero-page",
-  ComponentBlocksArticleList: "blocks.article-list",
-  ComponentBlocksPhotoGallery: "blocks.photo-gallery",
-  ComponentBlocksQuickLinks: "blocks.quick-links",
-  ComponentBlocksTimeline: "blocks.timeline",
-  ComponentBlocksMissionVision: "blocks.mission-vision",
-  ComponentBlocksProcessSteps: "blocks.process-steps",
-  ComponentBlocksBulletList: "blocks.bullet-list",
-  ComponentBlocksKeyDates: "blocks.key-dates",
-  ComponentBlocksInfoCard: "blocks.info-card",
-  ComponentBlocksRichText: "blocks.rich-text",
-  ComponentBlocksCta: "blocks.cta",
-  ComponentBlocksMap: "blocks.map",
-  ComponentBlocksStaffSection: "blocks.staff-section",
-  ComponentBlocksClinicSchedule: "blocks.clinic-schedule",
-  ComponentBlocksIconStrip: "blocks.icon-strip",
-  ComponentBlocksMapSchedule: "blocks.map-schedule",
-  ComponentBlocksSection: "blocks.section",
-  ComponentBlocksForm: "blocks.form",
-  ComponentBlocksMagazineArchive: "blocks.magazine-archive",
-  ComponentBlocksDocumentRepository: "blocks.document-repository",
-  ComponentBlocksAccordion: "blocks.accordion",
-  ComponentBlocksTabs: "blocks.tabs",
-  ComponentBlocksCarousel: "blocks.carousel",
-  ComponentBlocksTable: "blocks.table",
-};
 
 const FOOTER_TYPENAME_TO_COMPONENT: Record<string, string> = {
   ComponentFooterColumnInstitution: "footer.column-institution",
@@ -147,7 +121,9 @@ function normalizeBlocks(
 ): SDUIBlock[] {
   return blocks.map((block) => {
     const typename = block.__typename as string | undefined;
-    const component = typename ? (TYPENAME_TO_COMPONENT[typename] ?? typename) : undefined;
+    const component = typename
+      ? ((TYPENAME_TO_COMPONENT as Record<string, string>)[typename] ?? typename)
+      : undefined;
     const { __typename: _removed, ...rest } = block;
     const base = { ...rest, __component: component } as Record<string, unknown>;
 
@@ -193,203 +169,15 @@ function normalizeBlocks(
 // ---------------------------------------------------------------------------
 // Inline fragment helpers (REQ-G03)
 // Stratified fragments — ADR-2: two levels to avoid recursive GraphQL fragments.
-// LEAF_BLOCK_FRAGMENTS: the 19 flat blocks (no section). Reusable at any depth.
+// LEAF_BLOCK_FRAGMENTS: the flat blocks (no section), generated from the CMS schemas.
 // SECTION_BLOCK_FRAGMENT_L1: section populated with LEAF children (level 1 only).
 // TOP_LEVEL_BLOCK_FRAGMENTS: what page.content receives (LEAF + SECTION_L1).
 // ---------------------------------------------------------------------------
-
-const LEAF_BLOCK_FRAGMENTS = /* GraphQL */ `
-  ... on ComponentBlocksHeroLanding {
-    __typename
-    title
-    subtitle
-    backgroundImage { documentId url alternativeText width height mime name }
-    buttons { label url variant icon }
-  }
-  ... on ComponentBlocksHeroPage {
-    __typename
-    title
-    subtitle
-    backgroundImage { documentId url alternativeText width height mime name }
-    gradient
-  }
-  ... on ComponentBlocksArticleList {
-    __typename
-    title
-    category_filter
-    page_size
-    card_style
-    columns
-  }
-  ... on ComponentBlocksPhotoGallery {
-    __typename
-    title
-    subtitle
-    images { documentId url alternativeText width height mime name }
-    photo_columns
-  }
-  ... on ComponentBlocksQuickLinks {
-    __typename
-    title
-    ql_columns
-    links { label url icon description }
-  }
-  ... on ComponentBlocksTimeline {
-    __typename
-    title
-    items { year title description }
-  }
-  ... on ComponentBlocksMissionVision {
-    __typename
-    mission_title
-    mission_text
-    vision_title
-    vision_text
-  }
-  ... on ComponentBlocksProcessSteps {
-    __typename
-    title
-    steps { number title description icon }
-  }
-  ... on ComponentBlocksRichText {
-    __typename
-    content
-  }
-  ... on ComponentBlocksCta {
-    __typename
-    title
-    description
-    buttons { label url variant }
-  }
-  ... on ComponentBlocksMap {
-    __typename
-    title
-    address
-    embed_url
-    latitude
-    longitude
-  }
-  ... on ComponentBlocksStaffSection {
-    __typename
-    titulo
-    unidad {
-      documentId
-      nombre
-      tipo
-      miembros {
-        documentId
-        nombre
-        cargo
-        descripcion
-        foto { documentId url alternativeText width height mime name }
-      }
-    }
-  }
-  ... on ComponentBlocksBulletList {
-    __typename
-    title
-    items { text }
-    cta { label url variant icon }
-  }
-  ... on ComponentBlocksKeyDates {
-    __typename
-    title
-    display_mode
-    items { start_date end_date label description category }
-  }
-  ... on ComponentBlocksInfoCard {
-    __typename
-    title
-    body
-    cta { label url variant icon }
-  }
-  ... on ComponentBlocksClinicSchedule {
-    __typename
-    clinic_name
-    hours { day_range time_range }
-    schedule_text
-  }
-  ... on ComponentBlocksIconStrip {
-    __typename
-    title
-    links { label url icon description }
-  }
-  ... on ComponentBlocksMapSchedule {
-    __typename
-    clinic_name
-    address
-    embed_url
-    hours { day_range time_range }
-    schedule_text
-  }
-  ... on ComponentBlocksForm {
-    __typename
-    title
-    submit_label
-    form {
-      documentId
-      title
-      description
-      submit_label
-      success_message
-      error_message
-      fields {
-        name
-        label
-        field_type
-        required
-        placeholder
-        help_text
-        options
-        min_length
-        max_length
-      }
-    }
-  }
-  ... on ComponentBlocksMagazineArchive {
-    __typename
-    title
-    publications { documentId name slug }
-  }
-  ... on ComponentBlocksDocumentRepository {
-    __typename
-    title
-    categories { documentId name slug }
-  }
-  ... on ComponentBlocksAccordion {
-    __typename
-    title
-    items { label content }
-  }
-  ... on ComponentBlocksTabs {
-    __typename
-    title
-    items { label content }
-  }
-  ... on ComponentBlocksCarousel {
-    __typename
-    title
-    autoplay
-    slides {
-      image { documentId url alternativeText width height mime name }
-      title
-      text
-      link
-    }
-  }
-  ... on ComponentBlocksTable {
-    __typename
-    title
-    description
-    data
-  }
-`;
 
 // Section fragment level 1: populates children.blocks with LEAF fragments only.
 // GraphQL prohibits recursive fragments, so section nesting is resolved at query-build time.
 const SECTION_BLOCK_FRAGMENT_L1 = /* GraphQL */ `
   ... on ComponentBlocksSection {
-    __typename
     name
     section_columns
     children {
@@ -397,6 +185,7 @@ const SECTION_BLOCK_FRAGMENT_L1 = /* GraphQL */ `
       name
       group_columns
       blocks {
+        __typename
         ${LEAF_BLOCK_FRAGMENTS}
       }
     }
@@ -414,8 +203,8 @@ const TOP_LEVEL_BLOCK_FRAGMENTS = /* GraphQL */ `
 // ---------------------------------------------------------------------------
 
 const PAGE_BY_PATH_QUERY = /* GraphQL */ `
-  query PageByPath($path: String!) {
-    routeByPath: routes(filters: { path: { eq: $path } }) {
+  query PageByPath($path: String!, $status: PublicationStatus!) {
+    routeByPath: routes(filters: { path: { eq: $path } }, status: $status) {
       documentId
       path
       label
@@ -441,6 +230,7 @@ const PAGE_BY_PATH_QUERY = /* GraphQL */ `
           og_image { documentId url alternativeText width height mime name }
         }
         content {
+          __typename
           ${TOP_LEVEL_BLOCK_FRAGMENTS}
         }
       }
@@ -679,24 +469,21 @@ function mapRouteNode(r: RawRouteNode): RouteNavItem {
  * Decision #9: unified query, cached 24h via `next: { revalidate: 86400 }`.
  *
  * @param path - URL path starting with "/" (e.g. "/", "/historia", "/posgrado/admision")
- * @returns PageQueryResult or null if the Strapi request fails entirely
+ * @param options.draft - Read the draft version, uncached (editor preview)
+ * @returns PageQueryResult; `route` is null when the path does not exist
+ * @throws when the Strapi request fails — an outage must answer 5xx, never the
+ *         404 that would make search engines drop the page
  */
 export async function getPageByPath(
-  path: string
-): Promise<PageQueryResult | null> {
-  let data: PageByPathResponse;
-
-  try {
-    // Spec C: tag with page-specific + collection tags for on-demand revalidation
-    data = await gql<PageByPathResponse>(
-      PAGE_BY_PATH_QUERY,
-      { path },
-      { tags: [`page:${path}`, 'pages', 'routes'] }
-    );
-  } catch (err) {
-    console.error(`[strapi] getPageByPath("${path}") failed:`, err);
-    return null;
-  }
+  path: string,
+  { draft = false }: { draft?: boolean } = {}
+): Promise<PageQueryResult> {
+  // Spec C: tag with page-specific + collection tags for on-demand revalidation
+  const data = await gql<PageByPathResponse>(
+    PAGE_BY_PATH_QUERY,
+    { path, status: draft ? "DRAFT" : "PUBLISHED" },
+    draft ? "no-store" : { tags: [`page:${path}`, 'pages', 'routes'] }
+  );
 
   // Resolve route (first match or null)
   const rawRoute = data.routeByPath[0] ?? null;
@@ -1043,25 +830,20 @@ const ALL_READY_MAGAZINE_ISSUES_QUERY = /* GraphQL */ `
 /**
  * getMagazineIssueBySlug — fetch a single ready magazine issue by its slug.
  *
- * Returns null when the slug does not exist, the issue is not yet ready,
- * or the Strapi request fails.
+ * Returns null when the slug does not exist or the issue is not yet ready;
+ * throws when the request fails, so an outage is not served as a 404.
  *
  * @param slug - The issue slug (e.g. "edicion-1")
  */
 export async function getMagazineIssueBySlug(
   slug: string
 ): Promise<MagazineIssue | null> {
-  try {
-    const data = await gql<MagazineIssueBySlugResponse>(
-      MAGAZINE_ISSUE_BY_SLUG_QUERY,
-      { slug },
-      { tags: [`magazine-issue:${slug}`, "magazine-issues"] }
-    );
-    return data.magazineIssues[0] ?? null;
-  } catch (err) {
-    console.error(`[strapi] getMagazineIssueBySlug("${slug}") failed:`, err);
-    return null;
-  }
+  const data = await gql<MagazineIssueBySlugResponse>(
+    MAGAZINE_ISSUE_BY_SLUG_QUERY,
+    { slug },
+    { tags: [`magazine-issue:${slug}`, "magazine-issues"] }
+  );
+  return data.magazineIssues[0] ?? null;
 }
 
 /**
@@ -1418,20 +1200,16 @@ export async function searchArticles(q: string, limit = 8): Promise<ArticleSearc
 
 /**
  * getArticleBySlug — fetch a single published article (with body) by slug.
- * Returns null when the slug does not exist, is unpublished, or the request fails.
+ * Returns null when the slug does not exist or is unpublished; throws when the
+ * request fails, so an outage is not served as a 404.
  */
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
-  try {
-    const data = await gql<ArticleBySlugResponse>(
-      ARTICLE_BY_SLUG_QUERY,
-      { slug },
-      { tags: [`article:${slug}`, "articles"] }
-    );
-    return data.articles[0] ?? null;
-  } catch (err) {
-    console.error(`[strapi] getArticleBySlug("${slug}") failed:`, err);
-    return null;
-  }
+  const data = await gql<ArticleBySlugResponse>(
+    ARTICLE_BY_SLUG_QUERY,
+    { slug },
+    { tags: [`article:${slug}`, "articles"] }
+  );
+  return data.articles[0] ?? null;
 }
 
 // ---------------------------------------------------------------------------

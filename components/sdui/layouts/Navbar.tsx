@@ -12,8 +12,9 @@
 import Link from "next/link";
 import { ChevronDown, Monitor, LogIn } from "lucide-react";
 import type { NavbarData, RouteNavItem } from "@/types/page";
-import { auth, signOut } from "@/lib/auth";
+import { signOut } from "@/lib/auth";
 import { env } from "@/lib/env";
+import { viewerRole, type Viewer } from "@/lib/viewer";
 import { UserMenu } from "./UserMenu";
 
 /**
@@ -147,13 +148,8 @@ function NavItem({ item }: { item: RouteNavItem }) {
   );
 }
 
-export async function Navbar({ navbar }: { navbar: NavbarData }) {
-  const session = await auth();
-  const visibleItems = filterByVisibility(
-    navbar.items,
-    session != null,
-    session?.user?.role?.key ?? null
-  );
+export function Navbar({ navbar, viewer }: { navbar: NavbarData; viewer: Viewer }) {
+  const visibleItems = filterByVisibility(navbar.items, viewer != null, viewerRole(viewer));
 
   async function doSignOut() {
     'use server';
@@ -179,11 +175,11 @@ export async function Navbar({ navbar }: { navbar: NavbarData }) {
             <span>Campus Virtual</span>
           </a>
         )}
-        {session?.user?.name && session.user.email ? (
+        {viewer?.user?.name && viewer.user.email ? (
           <UserMenu
-            name={session.user.name}
-            email={session.user.email}
-            roleName={session.user.role?.name ?? null}
+            name={viewer.user.name}
+            email={viewer.user.email}
+            roleName={viewer.user.role?.name ?? null}
             signOutAction={doSignOut}
           />
         ) : (

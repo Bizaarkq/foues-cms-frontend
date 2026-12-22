@@ -16,13 +16,15 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 
 - `develop` is the working branch (promoted to `main` when v1 is ready). GitHub account `Bizaarkq` is Edwin (solo dev).
 - Conventional commits, optionally gitmoji-prefixed. No AI attribution.
-- Verification gate: `npx tsc --noEmit`. No test runner yet — adding tests is planned, not a decision against them.
+- Verification gate: `npx tsc --noEmit` and `pnpm test` (vitest, `tests/`).
 
 ## Commands
 
 - `pnpm dev` — dev server (needs a running Strapi and a complete `.env`; `lib/env.ts` fails fast on any missing var).
 - `npx tsc --noEmit` — type-check (the verification gate).
+- `pnpm test` — vitest.
 - `pnpm lint` — eslint.
+- `pnpm blocks:sync` / `pnpm blocks:check` — regenerate / verify the block contract with the CMS.
 - Docker: this app is built by the **CMS repo's** compose file (service `foues`, sibling context `../foues-cms-frontend`). See `../foues-cms-api/CLAUDE.md` for deploy commands.
 
 ## Environment
@@ -35,6 +37,7 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 - `DOCUMENT_ACCESS_SECRET` — shared secret sent as `x-document-access-secret` when the download proxy fetches a protected file from Strapi's `/uploads`; checked by a CMS-side middleware, not a Strapi API token.
 - `AUTH_SECRET`, `AUTH_URL`, `GOOGLE_CLIENT_ID/SECRET` — NextAuth v5. A test OAuth client exists and works on the test server.
 - `REVALIDATE_SECRET` — shared secret for the Strapi → `/api/revalidate` webhook.
+- `PREVIEW_SECRET` — optional; signs draft preview links, same value as the CMS.
 - `SITE_URL` — optional; canonical public origin for metadata/sitemap/robots (e.g. `https://odontologia.ues.edu.sv`). Falls back to `AUTH_URL`; normalized without a trailing slash (`env.siteUrl`).
 - `next.config.ts` deliberately does NOT import `lib/env.ts` (runtime vars are unavailable during `docker build`); the Dockerfile passes build-placeholder ARGs for runtime-only vars and real ARGs only for `STRAPI_URL`/`STRAPI_PUBLIC_URL`/tokens needed at build.
 
@@ -44,33 +47,53 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 /[[...slug]] → getPageByPath(path) → { route, page.content[], navbar, footer } → BlockRenderer → registry
 ```
 
-- `app/[[...slug]]/page.tsx` — catch-all. Resolves the path with ONE unified GraphQL query (route + page blocks + nav tree + footer), 404s on unknown routes, picks the layout (`default` | `full-width`), enforces access via `enforceRouteAccess`: `visibility === 'requires-login'` → anonymous redirected to `/login`; `route.allowed_roles` non-empty → session required AND `session.user.role.key` in the list (logged-in without the role → 404, the route is not revealed). The role comes from the JWT (zero extra queries); role changes apply on the user's next login — accepted limitation, no periodic re-fetch. **The Server Component is the authoritative access-control gate** — `proxy.ts` does no auth.
-- `lib/strapi.ts` — GraphQL client (`gql<T>()`, raw fetch, 24 h ISR + cache tags) and all queries. Strapi GraphQL returns `__typename` (e.g. `ComponentBlocksHeroLanding`), NOT `__component`; `normalizeBlocks()` converts via `TYPENAME_TO_COMPONENT` because `__typename` cannot be aliased and `__component` is not queryable.
+- `components/pages/SitePage.tsx` — catch-all renderer, mounted by `app/[[...slug]]` (cached) and `app/session-view/[[...slug]]` (per request, see "Caching"). Resolves the path with ONE unified GraphQL query (route + page blocks + nav tree + footer), 404s on unknown routes, picks the layout (`default` | `full-width`), enforces access via `enforceRouteAccess` (rule in `lib/route-access.ts`): `visibility === 'requires-login'` → anonymous redirected to `/login`; `route.allowed_roles` non-empty → session required AND `session.user.role.key` in the list (logged-in without the role → 404, the route is not revealed). The role comes from the JWT (zero extra queries); role changes apply on the user's next login — accepted limitation, no periodic re-fetch. **The Server Component is the authoritative access-control gate** — `proxy.ts` does no auth.
+- `lib/strapi.ts` — GraphQL client (`gql<T>()`, raw fetch, 24 h ISR + cache tags) and all queries. Strapi GraphQL returns `__typename` (e.g. `ComponentBlocksHeroLanding`), NOT `__component`; `normalizeBlocks()` converts via the generated `TYPENAME_TO_COMPONENT` because `__typename` cannot be aliased and `__component` is not queryable.
+- **CMS failures throw.** `getPageByPath`, `getArticleBySlug` and `getMagazineIssueBySlug` return "not found" only when Strapi answered and the entry does not exist. A failed request rejects → `app/error.tsx` with a 5xx; a 404 there would make search engines drop live pages. Block-level fetches (lists, archives) still degrade to empty.
 - Fragments are stratified (GraphQL forbids recursive fragments): `LEAF_BLOCK_FRAGMENTS` (flat blocks) + `SECTION_BLOCK_FRAGMENT_L1` (`blocks.section` → `block-group.children` populated with leaf fragments). Max nesting depth 2, with cycle detection on block-group documentIds.
 - `components/sdui/registry.ts` — `__component` → React component map. Unknown components render null.
 - **Navigation**: the `navTree` query fetches THREE nested levels under the root routes (the seed tree is 3 levels deep — trimming the query silently drops the deepest level from every menu). Desktop nav is `Navbar` (RSC, hover/focus-within dropdowns); mobile (`< md`) uses `MobileBottomNav` (RSC wrapper: session + visibility filtering + shortcut validation) → `MobileBottomNavClient` ("use client": fixed bottom bar + bottom-sheet with the full tree as accordion). The bar shows "Inicio" (hardcoded) + up to 3 CMS-governed shortcuts (single type `mobile-navbar`, field `mobileNav` in `NavbarData`) + "Menú". Shortcut rules: `external_url` wins over `route`; internal targets must be active `type: page` routes; `requires-login` targets hidden for anonymous; role-gated targets (`allowed_roles` non-empty) hidden unless the session role matches (same rule as `filterByVisibility` in the desktop Navbar). Layouts (`DefaultLayout`/`FullWidthLayout`) mount it after the Footer.
 
 - **Error pages**: `app/not-found.tsx` (404) and `app/error.tsx` (500, client by contract) share `components/ErrorScreen.tsx`; `app/global-error.tsx` is fully self-contained (it replaces the whole document — no globals.css, no theme vars; brand colors hardcoded with a `prefers-color-scheme` fallback). Gotcha: Next wipes the `data-foues-theme` attribute set by the pre-paint script when rendering not-found/error boundaries (verified in prod: home keeps it, 404 loses it) — ErrorScreen re-runs the pre-paint script inline AND mounts `RestoreTheme` (client) to re-apply it after hydration.
 
-**Adding/changing a block** requires ALL of: CMS schema (`../foues-cms-api/src/components/blocks/`) + page dynamic-zone entry, GraphQL fragment in `LEAF_BLOCK_FRAGMENTS`, `TYPENAME_TO_COMPONENT` entry, registry entry, TS type in `types/blocks.ts`, and the component in `components/sdui/blocks/`. Miss one and the block silently renders nothing.
+**Adding/changing a block** — `lib/generated/blocks.ts` (GraphQL fragments, `__typename` map, block uids, field names) is generated from the CMS schemas; never edit it.
+
+1. In the CMS: schema in `src/components/blocks/` and its entry in BOTH dynamic zones (`page.content` and `block-group.blocks`).
+2. Here: `pnpm blocks:sync` (reads `../foues-cms-api`, or `CMS_DIR`). A new relation also needs its field selection in `RELATIONS` (`scripts/generate-blocks.mjs`).
+3. `npx tsc --noEmit` now fails until the block has a type in `types/blocks.ts`, a component in `components/sdui/blocks/` and a registry entry. It also fails when a type declares a prop the CMS does not send.
+
+`pnpm blocks:check` fails when the generated file is behind the CMS; run it before deploying (the Docker build cannot, it has no access to the CMS repo). A block the deployed frontend does not know is skipped and logged as `[sdui] No component for block …`.
 
 ## Caching & revalidation
 
+- **Every page has two variants, one renderer** (`components/pages/`). Visitors without a session cookie get the cached page in `app/`, rendered with `viewer={null}`. `proxy.ts` rewrites requests that carry an Auth.js session cookie to `app/session-view/…`, which calls `auth()` on every request. The proxy does not verify the cookie: a forged or expired one renders the anonymous page.
+- **Never call `auth()`, `cookies()` or `headers()` in blocks or layouts**: it would make the cached variant per-request. Use the `viewer` prop; `BlockRenderer` injects it into every block. Anything rendered with `viewer = null` is public and cached.
+- A new page route needs both variants, and its first segment reserved in the CMS (`route` lifecycles).
+- The cached pages rebuild in the background after 5 minutes (`revalidate = 300`) so a block that failed to load recovers on its own. Client components must not read the current date while rendering: the HTML may be days old (see `KeyDatesCalendarClient`).
+
 - All page data: `next: { revalidate: 86400 }` (24 h ISR) + tags `page:{path}`, `pages`, `routes`. Magazine queries tag `magazine-issues` / `magazine-issue:{slug}`. Document repository queries tag `documents`. Site settings query tags `site-settings`. Theme query tags `routes`.
 - `app/api/revalidate/route.ts` — Strapi webhook target (secret via `x-revalidate-secret` header, `body.secret` fallback). Uses `revalidateTag(tag, { expire: 0 })` for immediate expiry. Model mapping: `route` → `routes`; `page` → `pages` + `page:{path}`; `magazine-issue` → `magazine-issues` + `magazine-issue:{slug}`; `document` / `document-category` → `documents`; `site-setting` → `site-settings`; **any other model** → `pages` + `routes` (footer, global-theme, block-group, staff, organizational-unit and form all ride inside the unified page query, so every page fetch must expire). The Strapi-side webhook is configured in the CMS admin — it must have create/update/delete/publish/unpublish entry events enabled for ALL content types that feed rendering.
+
+## Draft preview
+
+- The "Preview" button on a page in the CMS opens `/api/preview?path&status&token`. The token is an HMAC of status + path + expiry (10 min) made with `PREVIEW_SECRET` (optional env, shared with the CMS; unset = every link is rejected). Signing lives in `../foues-cms-api/src/utils/preview-url.ts`, checking in `lib/preview-token.ts`; both test suites pin the same signature.
+- A valid draft link starts a preview of **that page only, for one hour** (`lib/draft-session.ts`). Always ask `isPreviewing(path)`, never `draftMode().isEnabled`: Next's cookie only bypasses the page cache; it is the same for everyone and covers the whole site. The signed `foues-preview` cookie is what grants access.
+- While previewing, `getPageByPath(path, { draft: true })` reads `status: DRAFT` with `no-store`, and the route access gate is skipped: editors already read that content in the CMS. `DraftBanner` shows the exit link. Links to other pages show the published site with its normal gate.
+- `lib/draft-session.ts` re-issues the Draft Mode cookie without `Secure` when the site runs on plain HTTP (test server); browsers would drop it otherwise.
+- The admin embeds the site in an iframe, so the site must allow `CMS_DOMAIN` in `frame-ancestors` if that header is ever sent.
 
 ## Auth
 
 - `lib/auth.ts` — NextAuth v5, Google provider, JWT session (no DB). `signIn` callback rejects any account not ending in `@ues.edu.sv`.
 - `app/login/page.tsx` — sign-in page (Server Action → `signIn('google')`); redirects home if already authenticated; shows `AccessDenied` for wrong-domain accounts.
-- `proxy.ts` — only rate-limits Server Actions (5/min/IP, in-memory). No auth here by design.
+- `proxy.ts` — rate-limits Server Actions (30/min/IP, in-memory; campus users share a public IP) and picks the page variant by the presence of a session cookie. No auth here by design.
 - Navbar shows login/logout in the top bar based on session.
 
 ## Forms
 
 `blocks.form` → `DynamicFormBlock` (RSC) → `DynamicFormLoader` (client, `ssr: false`) → `DynamicForm` (react-hook-form + zod resolver).
 
-- `app/actions/submit-form.ts` — Server Action. **Never trusts client-passed field definitions**: re-fetches the form from Strapi (React `cache()`, 5 min revalidate) with `FORM_SUBMIT_TOKEN`, rebuilds the zod schema server-side (`lib/build-zod-schema.ts`), validates, then POSTs the submission with `form_id`, `form_title`, `data`, `submitted_at`, `ip_address`.
+- `app/actions/submit-form.ts` — Server Action. **Never trusts client-passed field definitions**: re-fetches the form from Strapi (React `cache()`, never the data cache, so a field edited in the CMS applies immediately) with `FORM_SUBMIT_TOKEN`, rebuilds the zod schema server-side (`lib/build-zod-schema.ts`), validates, then POSTs the submission with `form_id`, `form_title`, `data`, `submitted_at`, `ip_address`.
 
 ## Magazine viewer (revista / publicaciones)
 

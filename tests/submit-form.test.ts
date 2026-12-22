@@ -1,0 +1,56 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-forwarded-for": "10.0.0.1" }),
+}));
+
+import { submitForm } from "@/app/actions/submit-form";
+
+const fetchMock = vi.fn();
+vi.stubGlobal("fetch", fetchMock);
+
+const formResponse = (names: string[]) =>
+  Response.json({
+    data: {
+      title: "Contacto",
+      fields: names.map((name) => ({ name, label: name, field_type: "text", required: true })),
+    },
+  });
+
+beforeEach(() => {
+  fetchMock.mockReset();
+});
+
+describe("submitForm", () => {
+  it("reads the current form definition, never a cached one", async () => {
+    fetchMock
+      .mockResolvedValueOnce(formResponse(["nombre"]))
+      .mockResolvedValueOnce(Response.json({ data: {} }, { status: 201 }));
+
+    expect(await submitForm({ formId: "f1", data: { nombre: "Ana" } })).toEqual({ ok: true });
+
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: "no-store" });
+    const saved = JSON.parse(fetchMock.mock.calls[1][1].body).data;
+    expect(saved).toMatchObject({
+      form_id: "f1",
+      form_title: "Contacto",
+      data: { nombre: "Ana" },
+      ip_address: "10.0.0.1",
+    });
+  });
+
+  it("does not save invalid data and names the failing field", async () => {
+    fetchMock.mockResolvedValueOnce(formResponse(["nombre"]));
+    const result = await submitForm({ formId: "f1", data: { nombre: "" } });
+    expect(result).toMatchObject({ ok: false, fieldErrors: { nombre: "nombre es requerido" } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a failed save", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock
+      .mockResolvedValueOnce(formResponse(["nombre"]))
+      .mockResolvedValueOnce(new Response("no", { status: 403 }));
+    expect((await submitForm({ formId: "f1", data: { nombre: "Ana" } })).ok).toBe(false);
+  });
+});

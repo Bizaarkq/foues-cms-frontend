@@ -41,6 +41,11 @@ function renderField(
   }
 }
 
+const REQUEST_FAILED_MESSAGE =
+  "No se pudo enviar el formulario. Espera un momento e inténtalo de nuevo.";
+const FORM_CHANGED_MESSAGE =
+  "El formulario cambió. Recarga la página para completar los campos nuevos.";
+
 type Status = "idle" | "submitting" | "success" | "error";
 
 interface Props {
@@ -61,17 +66,29 @@ export default function DynamicForm({ formDef, action }: Props) {
   function onSubmit(data: FieldValues) {
     startTransition(async () => {
       setStatus("submitting");
-      const result = await action({ formId: formDef.documentId, data });
+      let result: SubmitFormResult;
+      try {
+        result = await action({ formId: formDef.documentId, data });
+      } catch {
+        // The action rejects when the request itself fails (network, 429 from
+        // proxy.ts). Uncaught, it would replace the page with the error screen.
+        setStatus("error");
+        setServerError(formDef.error_message ?? REQUEST_FAILED_MESSAGE);
+        return;
+      }
       if (result.ok) {
         setStatus("success");
       } else {
+        const formChanged = Object.keys(result.fieldErrors ?? {}).some(
+          (name) => !fields.some((field) => field.name === name)
+        );
         if (result.fieldErrors) {
           for (const [name, message] of Object.entries(result.fieldErrors)) {
             setError(name, { type: "server", message });
           }
         }
         setStatus("error");
-        setServerError(result.error ?? formDef.error_message ?? "Error al enviar el formulario.");
+        setServerError(formChanged ? FORM_CHANGED_MESSAGE : result.error ?? formDef.error_message ?? "Error al enviar el formulario.");
       }
     });
   }
@@ -84,7 +101,7 @@ export default function DynamicForm({ formDef, action }: Props) {
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       {formDef.title ? <h2 className="text-xl font-semibold">{formDef.title}</h2> : null}
       {fields.map(field => renderField(field, register, errors))}
-      {status === "error" ? <p className="text-[var(--color-foues-state-error)] text-sm">{serverError}</p> : null}
+      {status === "error" ? <p role="alert" className="text-[var(--color-foues-state-error)] text-sm">{serverError}</p> : null}
       <button
         type="submit"
         disabled={isPending}
