@@ -19,13 +19,14 @@
  * Multi-day events repeat their chip on every day of the range.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { DateEntry } from "@/types/elements";
 import { EmptyState } from "@/components/sdui/EmptyState";
 import {
   CATEGORY_LABEL,
   chipColor,
+  currentDate,
   daysInMonth,
   formatDateRange,
   getMondayOffset,
@@ -61,17 +62,31 @@ function monthKeyName(key: number): string {
   return monthNameFmt.format(new Date(Math.floor(key / 12), key % 12, 1));
 }
 
-export function KeyDatesCalendarClient({ items }: { items: DateEntry[] }) {
-  // Month being viewed. Initial = the visitor's current month, clamped into
-  // the [first, last] months carrying dates. Computed in the initializer so
-  // it runs once; a server/client TZ midnight edge would at most trigger a
-  // one-off hydration re-render with the visitor's month — acceptable.
-  const [viewKey, setViewKey] = useState<number>(() => {
-    const keys = monthKeysWithEvents(items);
-    if (keys.length === 0) return toMonthKey(new Date());
-    const today = toMonthKey(new Date());
-    return Math.min(Math.max(today, keys[0]), keys[keys.length - 1]);
-  });
+// The date is read on render; there is no event to subscribe to.
+const subscribeToNothing = () => () => {};
+
+interface KeyDatesCalendarClientProps {
+  items: DateEntry[];
+  /** Date (YYYY-MM-DD) the server rendered the page. Pages are cached, so it may be days old. */
+  renderedOn: string;
+}
+
+export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarClientProps) {
+  // Hydrates with the date in the cached HTML, then switches to the visitor's.
+  const today = parseISODate(
+    useSyncExternalStore(subscribeToNothing, currentDate, () => renderedOn)
+  );
+
+  // Month chosen with the arrows. Until then: the visitor's current month,
+  // clamped into the [first, last] months carrying dates.
+  const [chosenKey, setChosenKey] = useState<number | null>(null);
+  const monthKeys = monthKeysWithEvents(items);
+  const currentKey = toMonthKey(today);
+  const viewKey =
+    chosenKey ??
+    (monthKeys.length === 0
+      ? currentKey
+      : Math.min(Math.max(currentKey, monthKeys[0]), monthKeys[monthKeys.length - 1]));
   // Day-of-month whose dialog is open (null = closed).
   const [openDay, setOpenDay] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -104,17 +119,15 @@ export function KeyDatesCalendarClient({ items }: { items: DateEntry[] }) {
   function goTo(key: number | undefined) {
     if (key === undefined) return;
     setOpenDay(null);
-    setViewKey(key);
+    setChosenKey(key);
   }
 
   const monthName = monthKeyName(viewKey);
   const totalDays = daysInMonth(anchorYear, anchorMonth);
   const firstDayOffset = getMondayOffset(new Date(anchorYear, anchorMonth, 1).getDay());
 
-  // "Today" marker (visitor's date — same hydration-edge caveat as viewKey)
-  const now = new Date();
-  const isTodayVisible = toMonthKey(now) === viewKey;
-  const todayDate = now.getDate();
+  const isTodayVisible = currentKey === viewKey;
+  const todayDate = today.getDate();
 
   // Items overlapping the viewed month (boundary-spanning events show in both)
   const inMonth = sorted.filter((item) => {

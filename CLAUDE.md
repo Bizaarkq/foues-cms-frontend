@@ -47,7 +47,7 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 /[[...slug]] → getPageByPath(path) → { route, page.content[], navbar, footer } → BlockRenderer → registry
 ```
 
-- `app/[[...slug]]/page.tsx` — catch-all. Resolves the path with ONE unified GraphQL query (route + page blocks + nav tree + footer), 404s on unknown routes, picks the layout (`default` | `full-width`), enforces access via `enforceRouteAccess`: `visibility === 'requires-login'` → anonymous redirected to `/login`; `route.allowed_roles` non-empty → session required AND `session.user.role.key` in the list (logged-in without the role → 404, the route is not revealed). The role comes from the JWT (zero extra queries); role changes apply on the user's next login — accepted limitation, no periodic re-fetch. **The Server Component is the authoritative access-control gate** — `proxy.ts` does no auth.
+- `components/pages/SitePage.tsx` — catch-all renderer, mounted by `app/[[...slug]]` (cached) and `app/session-view/[[...slug]]` (per request, see "Caching"). Resolves the path with ONE unified GraphQL query (route + page blocks + nav tree + footer), 404s on unknown routes, picks the layout (`default` | `full-width`), enforces access via `enforceRouteAccess` (rule in `lib/route-access.ts`): `visibility === 'requires-login'` → anonymous redirected to `/login`; `route.allowed_roles` non-empty → session required AND `session.user.role.key` in the list (logged-in without the role → 404, the route is not revealed). The role comes from the JWT (zero extra queries); role changes apply on the user's next login — accepted limitation, no periodic re-fetch. **The Server Component is the authoritative access-control gate** — `proxy.ts` does no auth.
 - `lib/strapi.ts` — GraphQL client (`gql<T>()`, raw fetch, 24 h ISR + cache tags) and all queries. Strapi GraphQL returns `__typename` (e.g. `ComponentBlocksHeroLanding`), NOT `__component`; `normalizeBlocks()` converts via the generated `TYPENAME_TO_COMPONENT` because `__typename` cannot be aliased and `__component` is not queryable.
 - **CMS failures throw.** `getPageByPath`, `getArticleBySlug` and `getMagazineIssueBySlug` return "not found" only when Strapi answered and the entry does not exist. A failed request rejects → `app/error.tsx` with a 5xx; a 404 there would make search engines drop live pages. Block-level fetches (lists, archives) still degrade to empty.
 - Fragments are stratified (GraphQL forbids recursive fragments): `LEAF_BLOCK_FRAGMENTS` (flat blocks) + `SECTION_BLOCK_FRAGMENT_L1` (`blocks.section` → `block-group.children` populated with leaf fragments). Max nesting depth 2, with cycle detection on block-group documentIds.
@@ -66,6 +66,11 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 
 ## Caching & revalidation
 
+- **Every page has two variants, one renderer** (`components/pages/`). Visitors without a session cookie get the cached page in `app/`, rendered with `viewer={null}`. `proxy.ts` rewrites requests that carry an Auth.js session cookie to `app/session-view/…`, which calls `auth()` on every request. The proxy does not verify the cookie: a forged or expired one renders the anonymous page.
+- **Never call `auth()`, `cookies()` or `headers()` in blocks or layouts**: it would make the cached variant per-request. Use the `viewer` prop; `BlockRenderer` injects it into every block. Anything rendered with `viewer = null` is public and cached.
+- A new page route needs both variants, and its first segment reserved in the CMS (`route` lifecycles).
+- The cached pages rebuild in the background after 5 minutes (`revalidate = 300`) so a block that failed to load recovers on its own. Client components must not read the current date while rendering: the HTML may be days old (see `KeyDatesCalendarClient`).
+
 - All page data: `next: { revalidate: 86400 }` (24 h ISR) + tags `page:{path}`, `pages`, `routes`. Magazine queries tag `magazine-issues` / `magazine-issue:{slug}`. Document repository queries tag `documents`. Site settings query tags `site-settings`. Theme query tags `routes`.
 - `app/api/revalidate/route.ts` — Strapi webhook target (secret via `x-revalidate-secret` header, `body.secret` fallback). Uses `revalidateTag(tag, { expire: 0 })` for immediate expiry. Model mapping: `route` → `routes`; `page` → `pages` + `page:{path}`; `magazine-issue` → `magazine-issues` + `magazine-issue:{slug}`; `document` / `document-category` → `documents`; `site-setting` → `site-settings`; **any other model** → `pages` + `routes` (footer, global-theme, block-group, staff, organizational-unit and form all ride inside the unified page query, so every page fetch must expire). The Strapi-side webhook is configured in the CMS admin — it must have create/update/delete/publish/unpublish entry events enabled for ALL content types that feed rendering.
 
@@ -80,7 +85,7 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 
 - `lib/auth.ts` — NextAuth v5, Google provider, JWT session (no DB). `signIn` callback rejects any account not ending in `@ues.edu.sv`.
 - `app/login/page.tsx` — sign-in page (Server Action → `signIn('google')`); redirects home if already authenticated; shows `AccessDenied` for wrong-domain accounts.
-- `proxy.ts` — only rate-limits Server Actions (30/min/IP, in-memory; campus users share a public IP). No auth here by design.
+- `proxy.ts` — rate-limits Server Actions (30/min/IP, in-memory; campus users share a public IP) and picks the page variant by the presence of a session cookie. No auth here by design.
 - Navbar shows login/logout in the top bar based on session.
 
 ## Forms

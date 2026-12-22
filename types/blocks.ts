@@ -9,6 +9,7 @@
 
 import type { BlockFields, BlockUid } from "@/lib/generated/blocks";
 import type { StrapiMedia, StrapiRichText } from "./strapi";
+import type { Viewer } from "@/lib/viewer";
 import type { FormDefinition } from "./forms";
 import type {
   ButtonElement,
@@ -263,6 +264,8 @@ export interface DocumentCategoryRef {
 export interface DocumentRepositoryProps {
   title?: string | null;
   categories?: DocumentCategoryRef[] | null;
+  /** Injected by BlockRenderer. */
+  viewer?: Viewer;
 }
 
 // ---------------------------------------------------------------------------
@@ -293,6 +296,8 @@ export interface SectionProps {
   pagePath?: string;
   /** Injected by BlockRenderer; forwarded to nested renderers. */
   pageNumber?: number;
+  /** Injected by BlockRenderer. */
+  viewer?: Viewer;
 }
 
 // ---------------------------------------------------------------------------
@@ -341,7 +346,7 @@ export type SDUIBlock = KnownBlock | { __component: string };
 type MustBeNever<T extends never> = T;
 
 /** Props added by BlockRenderer instead of the CMS. */
-type RendererProps = "__component" | "pagePath" | "pageNumber";
+type RendererProps = "__component" | "pagePath" | "pageNumber" | "viewer";
 
 /** Blocks the CMS offers that have no type here. */
 export type UntypedBlocks = MustBeNever<Exclude<BlockUid, KnownBlock["__component"]>>;

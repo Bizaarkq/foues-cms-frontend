@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { proxy } from "@/proxy";
 
 const post = (ip: string) =>
@@ -15,4 +15,41 @@ it("allows 30 submissions a minute from one shared IP and then answers 429", () 
   expect(statuses.slice(0, 30).every((s) => s === 200)).toBe(true);
   expect(statuses[30]).toBe(429);
   expect(post("10.0.0.10")).toBe(200);
+});
+
+describe("session variant", () => {
+  const visit = (path: string, cookie?: string) =>
+    proxy(new NextRequest(`http://site.test${path}`, { headers: cookie ? { cookie } : {} }));
+  const rewrite = (path: string, cookie?: string) => {
+    const target = visit(path, cookie).headers.get("x-middleware-rewrite");
+    return target && new URL(target).pathname + new URL(target).search;
+  };
+
+  it("leaves visitors without a session on the cached pages", () => {
+    expect(rewrite("/servicios")).toBeNull();
+    expect(rewrite("/servicios", "foues=1; authjs.csrf-token=x")).toBeNull();
+  });
+
+  it.each([
+    "authjs.session-token=x",
+    "__Secure-authjs.session-token=x",
+    "__Secure-authjs.session-token.0=x; __Secure-authjs.session-token.1=y",
+  ])("sends %s to the per-request variant", (cookie) => {
+    expect(rewrite("/servicios?a=1", cookie)).toBe("/session-view/servicios?a=1");
+    expect(rewrite("/", cookie)).toBe("/session-view");
+    expect(rewrite("/revista/ed-1", cookie)).toBe("/session-view/revista/ed-1");
+  });
+
+  it.each(["/api/auth/session", "/login", "/sitemap.xml", "/robots.txt"])(
+    "does not rewrite %s",
+    (path) => {
+      expect(rewrite(path, "authjs.session-token=x")).toBeNull();
+    }
+  );
+
+  it("hides the internal prefix from direct visits", () => {
+    expect(visit("/session-view/servicios").status).toBe(404);
+    expect(visit("/session-view", "authjs.session-token=x").status).toBe(404);
+    expect(visit("/session-viewer").status).toBe(200);
+  });
 });

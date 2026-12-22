@@ -4,6 +4,7 @@
  */
 
 import type { NavbarData, FooterData } from "@/types/page";
+import type { Viewer } from "@/lib/viewer";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { MobileBottomNav } from "./MobileBottomNav";
@@ -11,18 +12,19 @@ import { MobileBottomNav } from "./MobileBottomNav";
 interface FullWidthLayoutProps {
   navbar: NavbarData;
   footer: FooterData;
+  viewer: Viewer;
   children: React.ReactNode;
 }
 
-export function FullWidthLayout({ navbar, footer, children }: FullWidthLayoutProps) {
+export function FullWidthLayout({ navbar, footer, viewer, children }: FullWidthLayoutProps) {
   return (
     <>
-      <Navbar navbar={navbar} />
+      <Navbar navbar={navbar} viewer={viewer} />
       <main className="flex-1 w-full">
         {children}
       </main>
       <Footer footer={footer} />
-      <MobileBottomNav navbar={navbar} />
+      <MobileBottomNav navbar={navbar} viewer={viewer} />
     </>
   );
 }

@@ -20,7 +20,7 @@ Runner: `pnpm test` (vitest, added by T1), `npx tsc --noEmit`, `pnpm lint`, `pnp
 - [x] T3 S2 upstream failure is not a 404 (inline) — RED 6 failed, GREEN 47 passed
 - [x] T4 S3 draft preview, both repos (inline) — live: signed link shows the draft, visitor sees published, tampered path 401. Risk: item 2 (skips the route gate in Draft Mode)
 - [x] T5 S4 block contract check (inline) — generated fragments equal the hand-written ones except `cta.buttons.icon`, which was never requested; adding a block or renaming a field breaks tsc
-- [ ] T6 S5 cacheable public pages (inline)
+- [x] T6 S5 cacheable public pages, both repos (inline) — live behind nginx: anonymous HIT, gated route 307/404/200 by session and role, sign-out, form submit, webhook refresh. Risk: item 2 (moves the access gate)
 
 ## Log
 
@@ -29,3 +29,6 @@ Runner: `pnpm test` (vitest, added by T1), `npx tsc --noEmit`, `pnpm lint`, `pnp
 - Earlier request: "no podemos crear nuestro propio plugin de preview y edición en tiempo real? ... al menos en el ambiente de pruebas no funciona muy bien el tema de enviar respuestas de forms"
 - Finding (2026-12-22): branch `feat/nginx-tls` (unmerged) sends `X-Frame-Options: SAMEORIGIN` and `frame-ancestors 'self'` on the site; it must allow CMS_DOMAIN when merged or the preview iframe is blocked.
 - S2 live check: CMS stopped + uncached path = 500; unknown path = 404.
+- S3 browser check: "Open preview" in the CMS admin shows the draft with its banner.
+- S1 browser check: anonymous and signed-in submits stored without the empty optional field; a 429 shows the error and keeps the values.
+- S5 live check: CMS stopped = cached page 200, uncached 500, recovers when the CMS returns. A calendar rendered on an earlier day hydrates with the visitor's date.

@@ -16,6 +16,7 @@ import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { getCachedMagazineIssue } from "@/lib/cached";
 import { env } from "@/lib/env";
+import type { Viewer } from "@/lib/viewer";
 import type { NavbarData, FooterData } from "@/types/page";
 import { DefaultLayout } from "@/components/sdui/layouts/DefaultLayout";
 import { FlipbookClient } from "./FlipbookClient";
@@ -40,13 +41,14 @@ interface MagazineViewerProps {
   slug: string;
   navbar: NavbarData;
   footer: FooterData;
+  viewer: Viewer;
 }
 
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
-export async function MagazineViewer({ slug, navbar, footer }: MagazineViewerProps) {
+export async function MagazineViewer({ slug, navbar, footer, viewer }: MagazineViewerProps) {
   // Cached wrapper: generateMetadata already fetched this issue in the same
   // request — cache() dedupes the POST (Next only memoizes GET fetches).
   const issue = await getCachedMagazineIssue(slug);
@@ -72,7 +74,7 @@ export async function MagazineViewer({ slug, navbar, footer }: MagazineViewerPro
     : null;
 
   return (
-    <DefaultLayout navbar={navbar} footer={footer}>
+    <DefaultLayout navbar={navbar} footer={footer} viewer={viewer}>
       <div className="w-full max-w-5xl mx-auto">
         {/* Back navigation — returns to wherever the reader came from */}
         <BackLink fallbackHref="/" label="Volver" />

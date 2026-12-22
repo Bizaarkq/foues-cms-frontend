@@ -30,7 +30,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { FileText, Lock } from "lucide-react";
-import { auth } from "@/lib/auth";
+import { viewerRole } from "@/lib/viewer";
 import { getDocumentRepositoryData, getSiteSettings } from "@/lib/strapi";
 import { canReadCategory, canUploadToCategory } from "@/lib/document-upload-rule";
 import { EmptyState } from "@/components/sdui/EmptyState";
@@ -103,12 +103,12 @@ function LoginPrompt({ title }: { title?: string | null }) {
 }
 
 export default async function DocumentRepository(props: DocumentRepositoryProps) {
-  const session = await auth();
-  if (!session) {
+  const viewer = props.viewer ?? null;
+  if (!viewer) {
     return <LoginPrompt title={props.title} />;
   }
 
-  const roleKey = session.user?.role?.key ?? null;
+  const roleKey = viewerRole(viewer);
   // Fetched once here (not inside DocumentUploadForm) so the limit arrives
   // only as a server-resolved prop — see lib/strapi.ts getSiteSettings().
   const { maxUploadMb } = await getSiteSettings();

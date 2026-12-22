@@ -1,6 +1,6 @@
 /**
  * MobileBottomNav — RSC wrapper for the mobile bottom navigation (issue #3).
- * Resolves the session, applies the same visibility filtering as the desktop
+ * Takes the viewer from the page, applies the same visibility filtering as the desktop
  * Navbar, and validates the CMS-governed bar shortcuts before handing a
  * plain, serializable payload to the isolated client component.
  *
@@ -20,8 +20,9 @@
 import Link from "next/link";
 import { LogIn, LogOut, Monitor } from "lucide-react";
 import type { NavbarData } from "@/types/page";
-import { auth, signOut } from "@/lib/auth";
+import { signOut } from "@/lib/auth";
 import { env } from "@/lib/env";
+import { viewerRole, type Viewer } from "@/lib/viewer";
 import { filterByVisibility } from "./Navbar";
 import { MobileBottomNavClient, type MobileBarShortcut } from "./MobileBottomNavClient";
 
@@ -62,10 +63,9 @@ function SheetAccount({
   );
 }
 
-export async function MobileBottomNav({ navbar }: { navbar: NavbarData }) {
-  const session = await auth();
-  const isLoggedIn = session != null;
-  const roleKey = session?.user?.role?.key ?? null;
+export function MobileBottomNav({ navbar, viewer }: { navbar: NavbarData; viewer: Viewer }) {
+  const isLoggedIn = viewer != null;
+  const roleKey = viewerRole(viewer);
 
   async function doSignOut() {
     'use server';
@@ -101,12 +101,12 @@ export async function MobileBottomNav({ navbar }: { navbar: NavbarData }) {
 
   const sheetFooter = (
     <div className="flex flex-col gap-3">
-      {session?.user?.name && session.user.email ? (
+      {viewer?.user?.name && viewer.user.email ? (
         <>
           <SheetAccount
-            name={session.user.name}
-            email={session.user.email}
-            roleName={session.user.role?.name ?? null}
+            name={viewer.user.name}
+            email={viewer.user.email}
+            roleName={viewer.user.role?.name ?? null}
           />
           <form action={doSignOut}>
             <button

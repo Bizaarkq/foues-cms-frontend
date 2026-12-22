@@ -6,6 +6,7 @@
  */
 
 import { blockRegistry, type BlockComponent } from "./registry";
+import type { Viewer } from "@/lib/viewer";
 import type { SDUIBlock } from "@/types/blocks";
 
 interface BlockRendererProps {
@@ -21,9 +22,11 @@ interface BlockRendererProps {
    * child path. Injected into every block (article-list paginates on it).
    */
   pageNumber?: number;
+  /** Who the page is rendered for. Injected into every block. */
+  viewer?: Viewer;
 }
 
-export function BlockRenderer({ blocks, pagePath, pageNumber = 1 }: BlockRendererProps) {
+export function BlockRenderer({ blocks, pagePath, pageNumber = 1, viewer = null }: BlockRendererProps) {
   return (
     <>
       {blocks.map((block, index) => {
@@ -44,6 +47,7 @@ export function BlockRenderer({ blocks, pagePath, pageNumber = 1 }: BlockRendere
             {...(block as any)}
             pagePath={pagePath}
             pageNumber={pageNumber}
+            viewer={viewer}
           />
         );
       })}
