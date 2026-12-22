@@ -5,6 +5,7 @@ vi.mock("@/lib/auth", () => ({ auth }));
 vi.mock("next/server", async (original) => ({ ...(await original<object>()), after: vi.fn() }));
 
 import { GET } from "@/app/api/documents/[documentId]/route";
+import { canReadCategory, canUploadToCategory } from "@/lib/document-upload-rule";
 import { env } from "@/lib/env";
 import { getDocumentCategoryForUpload } from "@/lib/strapi";
 
@@ -31,6 +32,17 @@ it("serves a document only to the roles of its category", async () => {
   expect(await download({ allowed_roles: [{ key: "catedratico" }] })).toBe(404);
   expect(await download({ allowed_roles: [{ key: "estudiante" }] })).toBe(200);
   expect(await download({ allowed_roles: [] })).toBe(200);
+});
+
+it("keeps a category closed when its only role has no key", async () => {
+  expect(await download({ allowed_roles: [{ key: null }] })).toBe(404);
+  const roles = [{ key: null }];
+  fetchMock.mockImplementation(async () =>
+    Response.json({ data: { upload_enabled: true, requires_approval: false, allowed_roles: roles, upload_roles: roles } })
+  );
+  const category = await getDocumentCategoryForUpload("keyless");
+  expect(canUploadToCategory(category!, "estudiante")).toBe(false);
+  expect(canReadCategory(category!, "estudiante")).toBe(false);
 });
 
 // Strapi drops a relation, without an error, when the token cannot read it.

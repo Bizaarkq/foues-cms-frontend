@@ -25,6 +25,7 @@ import type { SDUIBlock, BlockGroupContent, ArticleCategoryFilter } from "@/type
 import type { Article, DocumentCategory, RepoDocument } from "@/types/collections";
 import type { ButtonVariant } from "@/types/elements";
 import type { StrapiMedia } from "@/types/strapi";
+import { roleKeys } from "@/lib/route-access";
 import { env } from "./env";
 import { LEAF_BLOCK_FRAGMENTS, TYPENAME_TO_COMPONENT } from "./generated/blocks";
 import { cache } from "react";
@@ -436,9 +437,8 @@ function normalizeVisibility(
     : 'public';
 }
 
-/** Flattens the allowed_roles relation to role keys, dropping never-generated uids. */
 function mapAllowedRoles(roles: RawAllowedRoles | undefined): string[] {
-  return (roles ?? []).flatMap((r) => (r.key ? [r.key] : []));
+  return roleKeys(roles ?? []);
 }
 
 function mapRouteNode(r: RawRouteNode): RouteNavItem {

@@ -20,6 +20,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { env } from "@/lib/env";
+import { roleKeys } from "@/lib/route-access";
 
 export const dynamic = "force-dynamic";
 
@@ -158,7 +159,7 @@ export async function GET(
     console.error(`[documents] The CMS did not return the roles of document ${documentId}`);
     return new Response("Documento no encontrado.", { status: 404 });
   }
-  const allowedRoles = roles.flatMap((r) => (r.key ? [r.key] : []));
+  const allowedRoles = roleKeys(roles);
   if (allowedRoles.length > 0) {
     const roleKey = session.user?.role?.key ?? null;
     if (roleKey === null || !allowedRoles.includes(roleKey)) {
