@@ -98,9 +98,6 @@ const resolvePath = cache(async (path: string): Promise<ResolvedPath> => {
 
   const data = await getPageByPath(path);
 
-  // Hard failure: Strapi request returned nothing at all
-  if (!data) return { kind: "not-found" };
-
   if (data.route && data.route.page) {
     return { kind: "page", data, path };
   }
@@ -117,9 +114,9 @@ const resolvePath = cache(async (path: string): Promise<ResolvedPath> => {
 
     const parentPath = "/" + segments.slice(0, -2).join("/");
     const parentData = await getPageByPath(parentPath);
-    const parentPage = parentData?.route?.page;
+    const parentPage = parentData.route?.page;
 
-    if (parentData?.route && parentPage) {
+    if (parentData.route && parentPage) {
       const hasArticleList =
         findBlocksByComponent(parentPage.content, "blocks.article-list").length > 0;
 

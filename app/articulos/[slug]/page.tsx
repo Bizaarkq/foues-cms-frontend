@@ -106,7 +106,7 @@ export default async function ArticlePage(props: {
   ]);
 
   // Missing slug or unpublished article (the query only returns published).
-  if (!article || !chrome) notFound();
+  if (!article) notFound();
 
   const imgUrl = mediaUrl(article.image);
   const imgAlt = mediaAlt(article.image, article.Title);

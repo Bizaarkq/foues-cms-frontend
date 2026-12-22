@@ -15,7 +15,6 @@
  */
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getPageByPath } from "@/lib/strapi";
 import { getCachedMagazineIssue } from "@/lib/cached";
 import { absoluteUrl, truncateDescription } from "@/lib/seo";
@@ -70,7 +69,6 @@ export default async function MagazineEditionPage(props: {
 }) {
   const { slug } = await props.params;
   const chrome = await getPageByPath("/");
-  if (!chrome) notFound();
 
   // MagazineViewer re-reads the cached issue and 404s when it is missing,
   // not ready, or unpublished.

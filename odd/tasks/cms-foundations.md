@@ -16,8 +16,8 @@ Runner: `pnpm test` (vitest, added by T1), `npx tsc --noEmit`, `pnpm lint`, `pnp
 ## Tasks
 
 - [x] T1 S1 frontend form fixes and test runner (inline) — RED 22 failed, GREEN 39 passed
-- [ ] T2 S1 submission panel permissions, CMS (inline)
-- [ ] T3 S2 upstream failure is not a 404 (inline)
+- [x] T2 S1 submission panel permissions, CMS (inline) — api e5efdbd; live: submit 201, panel read 200, create 403
+- [x] T3 S2 upstream failure is not a 404 (inline) — RED 6 failed, GREEN 47 passed
 - [ ] T4 S3 draft preview, both repos (inline)
 - [ ] T5 S4 block contract check, both repos (inline)
 - [ ] T6 S5 cacheable public pages (inline)

@@ -679,24 +679,19 @@ function mapRouteNode(r: RawRouteNode): RouteNavItem {
  * Decision #9: unified query, cached 24h via `next: { revalidate: 86400 }`.
  *
  * @param path - URL path starting with "/" (e.g. "/", "/historia", "/posgrado/admision")
- * @returns PageQueryResult or null if the Strapi request fails entirely
+ * @returns PageQueryResult; `route` is null when the path does not exist
+ * @throws when the Strapi request fails — an outage must answer 5xx, never the
+ *         404 that would make search engines drop the page
  */
 export async function getPageByPath(
   path: string
-): Promise<PageQueryResult | null> {
-  let data: PageByPathResponse;
-
-  try {
-    // Spec C: tag with page-specific + collection tags for on-demand revalidation
-    data = await gql<PageByPathResponse>(
-      PAGE_BY_PATH_QUERY,
-      { path },
-      { tags: [`page:${path}`, 'pages', 'routes'] }
-    );
-  } catch (err) {
-    console.error(`[strapi] getPageByPath("${path}") failed:`, err);
-    return null;
-  }
+): Promise<PageQueryResult> {
+  // Spec C: tag with page-specific + collection tags for on-demand revalidation
+  const data = await gql<PageByPathResponse>(
+    PAGE_BY_PATH_QUERY,
+    { path },
+    { tags: [`page:${path}`, 'pages', 'routes'] }
+  );
 
   // Resolve route (first match or null)
   const rawRoute = data.routeByPath[0] ?? null;
@@ -1043,25 +1038,20 @@ const ALL_READY_MAGAZINE_ISSUES_QUERY = /* GraphQL */ `
 /**
  * getMagazineIssueBySlug — fetch a single ready magazine issue by its slug.
  *
- * Returns null when the slug does not exist, the issue is not yet ready,
- * or the Strapi request fails.
+ * Returns null when the slug does not exist or the issue is not yet ready;
+ * throws when the request fails, so an outage is not served as a 404.
  *
  * @param slug - The issue slug (e.g. "edicion-1")
  */
 export async function getMagazineIssueBySlug(
   slug: string
 ): Promise<MagazineIssue | null> {
-  try {
-    const data = await gql<MagazineIssueBySlugResponse>(
-      MAGAZINE_ISSUE_BY_SLUG_QUERY,
-      { slug },
-      { tags: [`magazine-issue:${slug}`, "magazine-issues"] }
-    );
-    return data.magazineIssues[0] ?? null;
-  } catch (err) {
-    console.error(`[strapi] getMagazineIssueBySlug("${slug}") failed:`, err);
-    return null;
-  }
+  const data = await gql<MagazineIssueBySlugResponse>(
+    MAGAZINE_ISSUE_BY_SLUG_QUERY,
+    { slug },
+    { tags: [`magazine-issue:${slug}`, "magazine-issues"] }
+  );
+  return data.magazineIssues[0] ?? null;
 }
 
 /**
@@ -1418,20 +1408,16 @@ export async function searchArticles(q: string, limit = 8): Promise<ArticleSearc
 
 /**
  * getArticleBySlug — fetch a single published article (with body) by slug.
- * Returns null when the slug does not exist, is unpublished, or the request fails.
+ * Returns null when the slug does not exist or is unpublished; throws when the
+ * request fails, so an outage is not served as a 404.
  */
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
-  try {
-    const data = await gql<ArticleBySlugResponse>(
-      ARTICLE_BY_SLUG_QUERY,
-      { slug },
-      { tags: [`article:${slug}`, "articles"] }
-    );
-    return data.articles[0] ?? null;
-  } catch (err) {
-    console.error(`[strapi] getArticleBySlug("${slug}") failed:`, err);
-    return null;
-  }
+  const data = await gql<ArticleBySlugResponse>(
+    ARTICLE_BY_SLUG_QUERY,
+    { slug },
+    { tags: [`article:${slug}`, "articles"] }
+  );
+  return data.articles[0] ?? null;
 }
 
 // ---------------------------------------------------------------------------

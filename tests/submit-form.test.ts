@@ -17,7 +17,9 @@ const formResponse = (names: string[]) =>
     },
   });
 
-beforeEach(() => fetchMock.mockReset());
+beforeEach(() => {
+  fetchMock.mockReset();
+});
 
 describe("submitForm", () => {
   it("reads the current form definition, never a cached one", async () => {
