@@ -34,3 +34,4 @@ Runner: `pnpm test` (vitest, added by T1), `npx tsc --noEmit`, `pnpm lint`, `pnp
 - S5 live check: CMS stopped = cached page 200, uncached 500, recovers when the CMS returns. A calendar rendered on an earlier day hydrates with the visitor's date.
 - Independent verification (2026-12-22): no leak between the cached and signed-in variants. Blocker in S3: a draft link for one page opened every gated page through Next's global Draft Mode cookie. Fixed with a signed pass for one path and one hour, and `status` signed in the link; RED 4 + 2 failed, GREEN 87 + 6 passed; the attack replayed against the live build now answers 307.
 - Recheck of the blocker (2026-12-22): closed. Not run: native review (`gentle-ai` stops with `managed_assets_outdated`), preview of a paginated child page.
+- Merged develop with HTTPS (2026-12-22, api PR 42). nginx now allows only CMS_DOMAIN to embed the site; browser check: CMS shows the preview, another host is blocked.
