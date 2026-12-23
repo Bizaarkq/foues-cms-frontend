@@ -112,6 +112,13 @@ Format CMS dates with `formatDate` (`lib/format-date.ts`), never `toLocaleDateSt
 
 - `app/actions/submit-form.ts` — Server Action. **Never trusts client-passed field definitions**: re-fetches the form from Strapi (React `cache()`, never the data cache, so a field edited in the CMS applies immediately) with `FORM_SUBMIT_TOKEN`, rebuilds the zod schema server-side (`lib/build-zod-schema.ts`), validates, then POSTs the submission with `form_id`, `form_title`, `data`, `submitted_at`, `ip_address`.
 
+## Articles
+
+- **`blocks.article-list`** (`ArticleList.tsx`) loads its own articles (`getArticles`), newest first, with an optional category filter. The date on cards, search results and the article page is `articleDate()` (`lib/format-date.ts`): the event date for events, the publication date otherwise.
+- **Article pages** live at the fixed route `/articulos/{slug}` (`components/pages/ArticlePage.tsx`), so **`articulos` is a reserved path segment**. They are always public: neither the page that lists them nor its section restricts them.
+- **Pagination** is a virtual child of the page that holds the list: `{page}/pagina/{n}`. `resolvePath` (`SitePage.tsx`) accepts it only when `findBlocksByComponent()` (`lib/seo.ts`, also looks inside sections) finds an article list in the parent; `/pagina/1` redirects to the parent and a number after the last page shows the not-found screen with `noindex` (the status is 200: the list streams after the headers are sent). Each page has its own cache entry, there are no search params.
+- **Cache tags**: `articles` (lists, search, sitemap) and `article:{slug}`. The webhook expires both when an article changes.
+
 ## Magazine viewer (revista / publicaciones)
 
 - **Multi-publication**: the `blocks.magazine-archive` block carries a `title` and a `publications` relation — each placement lists only the selected publications' editions (none selected = all). Issues belong to a `publication` (required relation in the CMS).
