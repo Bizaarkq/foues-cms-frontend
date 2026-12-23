@@ -79,7 +79,7 @@ type ResolvedPath =
   | { kind: "not-found" };
 
 /**
- * Resolves a URL path to one of the four render kinds WITHOUT calling
+ * Resolves a URL path to one of the render kinds WITHOUT calling
  * notFound()/redirect() — consumers decide. Wrapped in React cache() so the
  * Page component and generateMetadata share the underlying getPageByPath
  * POST fetches within a request.
@@ -205,7 +205,7 @@ export async function sitePageMetadata(
       // pageNumber 1 falls back to the plain-page shape (`/pagina/1`
       // redirects to the parent path, so it is described as the parent).
       return pageMetadata(resolved.data, resolved.path, resolved.pageNumber);
-    default:
+    case "not-found":
       return {};
   }
 }
@@ -214,7 +214,10 @@ export async function sitePageMetadata(
 // Page component
 // ---------------------------------------------------------------------------
 
-export async function SitePage({ params, viewer }: SitePageProps & { viewer: Viewer }) {
+export async function SitePage({
+  params,
+  viewer,
+}: SitePageProps & { viewer: Viewer }): Promise<React.JSX.Element> {
   const { slug } = await params;
   const path = "/" + (slug ?? []).join("/");
 
@@ -237,7 +240,7 @@ export async function SitePage({ params, viewer }: SitePageProps & { viewer: Vie
       return renderPage(resolved.data, resolved.path, resolved.pageNumber, viewer);
     }
 
-    default:
+    case "not-found":
       notFound();
   }
 }

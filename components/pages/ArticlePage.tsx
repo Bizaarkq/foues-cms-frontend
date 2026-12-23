@@ -22,6 +22,7 @@ import { mediaUrl, mediaAlt } from "@/lib/media";
 import {
   absoluteUrl,
   jsonLdScriptProps,
+  SITE_NAME,
   stripMarkdown,
   truncateDescription,
 } from "@/lib/seo";
@@ -113,7 +114,7 @@ export async function ArticlePage({ params, viewer }: ArticlePageProps & { viewe
     mainEntityOfPage: articleUrl,
     publisher: {
       "@type": "EducationalOrganization",
-      name: "Facultad de Odontología — Universidad de El Salvador",
+      name: SITE_NAME,
       url: env.siteUrl,
     },
   };

@@ -13,6 +13,8 @@ import type {
 import type { StrapiMedia } from "@/types/strapi";
 import { env } from "./env";
 
+export const SITE_NAME = "Facultad de Odontología — Universidad de El Salvador";
+
 /** Hero blocks carry the page's headline imagery/subtitle — mined as fallbacks. */
 const HERO_COMPONENTS = ["blocks.hero-landing", "blocks.hero-page"];
 
@@ -58,13 +60,19 @@ export function findBlocksByComponent<T>(blocks: SDUIBlock[], component: string)
   return findBlocksByComponents(blocks, [component]) as T[];
 }
 
+/** Removes emphasis and strikethrough from the inside out: `**a *b* c**` → `a b c`. */
+function stripEmphasis(text: string): string {
+  const stripped = text.replace(/(\*{1,3}|_{1,3}|~~)(?=\S)([^*_~]*[^*_~\s])\1/g, "$2");
+  return stripped === text ? text : stripEmphasis(stripped);
+}
+
 /**
  * stripMarkdown — reduces a markdown string to plain text: removes code
  * fences/inline code and images, converts links to their text, strips
  * heading/emphasis/blockquote/list markers and collapses whitespace.
  */
 export function stripMarkdown(md: string): string {
-  return md
+  const text = md
     .replace(/```[\s\S]*?```/g, " ") // fenced code blocks
     .replace(/`[^`\n]*`/g, " ") // inline code
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ") // images
@@ -73,9 +81,9 @@ export function stripMarkdown(md: string): string {
     .replace(/^>\s?/gm, "") // blockquote markers
     .replace(/^\s*[-*+]\s+/gm, "") // unordered list markers
     .replace(/^\s*\d+\.\s+/gm, "") // ordered list markers
-    .replace(/(\*{1,3}|_{1,3}|~~)([^*_~]+)\1/g, "$2") // emphasis/strikethrough
     .replace(/\s+/g, " ")
     .trim();
+  return stripEmphasis(text);
 }
 
 /**
