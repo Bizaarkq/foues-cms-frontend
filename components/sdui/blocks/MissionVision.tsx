@@ -1,5 +1,5 @@
-import { Target, Lightbulb } from "lucide-react";
 import type { MissionVisionProps } from "@/types/blocks";
+import { BlockShell } from "@/components/ui/BlockShell";
 
 export default function MissionVision({
   mission_title,
@@ -8,44 +8,26 @@ export default function MissionVision({
   vision_text,
 }: MissionVisionProps) {
   return (
-    <section className="w-full py-16" style={{ backgroundColor: "color-mix(in srgb, var(--color-foues-accent) 12%, var(--color-foues-surface))" }}>
-      <div className="max-w-[1920px] mx-auto px-6">
-        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 max-w-4xl mx-auto">
-          {/* Misión */}
-          <div className="flex flex-col items-center text-center gap-5">
-            <div
-              className="flex h-20 w-20 items-center justify-center rounded-full"
-              style={{ backgroundColor: "var(--color-foues-accent)" }}
-            >
-              <Target className="h-10 w-10 text-white" aria-hidden="true" />
-            </div>
-            <h3
-              className="text-lg font-bold uppercase tracking-wider"
-              style={{ color: "var(--color-foues-navy)" }}
-            >
-              {mission_title}
-            </h3>
-            <p className="text-sm text-[var(--color-foues-text-muted)] leading-relaxed">{mission_text}</p>
-          </div>
-
-          {/* Visión */}
-          <div className="flex flex-col items-center text-center gap-5">
-            <div
-              className="flex h-20 w-20 items-center justify-center rounded-full"
-              style={{ backgroundColor: "var(--color-foues-accent)" }}
-            >
-              <Lightbulb className="h-10 w-10 text-white" aria-hidden="true" />
-            </div>
-            <h3
-              className="text-lg font-bold uppercase tracking-wider"
-              style={{ color: "var(--color-foues-navy)" }}
-            >
-              {vision_title}
-            </h3>
-            <p className="text-sm text-[var(--color-foues-text-muted)] leading-relaxed">{vision_text}</p>
-          </div>
-        </div>
+    <BlockShell tone="tinted">
+      <div className="grid gap-10 @3xl:grid-cols-2 @3xl:gap-0">
+        <Statement title={mission_title} text={mission_text} />
+        <Statement
+          title={vision_title}
+          text={vision_text}
+          className="@3xl:border-l @3xl:border-[var(--color-foues-hairline)] @3xl:pl-12"
+        />
       </div>
-    </section>
+    </BlockShell>
+  );
+}
+
+function Statement({ title, text, className = "" }: { title: string; text: string; className?: string }) {
+  return (
+    <div className={`@3xl:pr-12 ${className}`}>
+      <h2 className="text-[length:var(--block-heading)] font-semibold leading-[1.1] tracking-[-0.025em] text-[var(--color-foues-heading)]">
+        {title}
+      </h2>
+      <p className="mt-4 text-pretty text-lg leading-relaxed text-[var(--color-foues-text-body)]">{text}</p>
+    </div>
   );
 }
