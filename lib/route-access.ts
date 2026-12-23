@@ -1,8 +1,20 @@
 import { viewerRole, type Viewer } from "./viewer";
 
-interface RouteGate {
+export interface RouteGate {
   visibility: "public" | "requires-login";
   allowedRoles: readonly string[];
+  /** Sections above the route. A restricted section restricts everything under it. */
+  ancestors?: readonly RouteGate[];
+}
+
+const isRestricted = (gate: RouteGate) =>
+  gate.visibility === "requires-login" || gate.allowedRoles.length > 0;
+
+const gatesOf = (route: RouteGate): readonly RouteGate[] => [route, ...(route.ancestors ?? [])];
+
+/** Whether the route, or a section above it, is closed to anonymous visitors. */
+export function isGated(route: RouteGate): boolean {
+  return gatesOf(route).some(isRestricted);
 }
 
 /**
@@ -10,16 +22,18 @@ interface RouteGate {
  * - "requires-login" needs a session.
  * - a non-empty allowedRoles needs a session whose role is listed. Without it
  *   the answer is "not-found": the route is not revealed.
+ * The same applies to every section above the route, as the menu already does.
  * The role comes from the JWT; changes apply on the next login (accepted).
  */
 export function routeAccess(route: RouteGate, viewer: Viewer): "allow" | "login" | "not-found" {
-  const isGated = route.visibility === "requires-login" || route.allowedRoles.length > 0;
-  if (!isGated) return "allow";
+  if (!isGated(route)) return "allow";
   if (!viewer) return "login";
-  if (route.allowedRoles.length === 0) return "allow";
 
   const role = viewerRole(viewer);
-  return role !== null && route.allowedRoles.includes(role) ? "allow" : "not-found";
+  const allowed = gatesOf(route).every(
+    ({ allowedRoles }) => allowedRoles.length === 0 || (role !== null && allowedRoles.includes(role))
+  );
+  return allowed ? "allow" : "not-found";
 }
 
 /** Not a valid Strapi uid, so no session role can match it. */

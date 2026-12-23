@@ -29,7 +29,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getPageByPath } from "@/lib/strapi";
-import { routeAccess } from "@/lib/route-access";
+import { isGated, routeAccess } from "@/lib/route-access";
 import type { Viewer } from "@/lib/viewer";
 import { isPreviewing } from "@/lib/draft-session";
 import { mediaUrl } from "@/lib/media";
@@ -47,16 +47,18 @@ import { BlockRenderer } from "@/components/sdui/BlockRenderer";
 import type { PageQueryResult, RouteData } from "@/types/page";
 import type { StrapiMedia } from "@/types/strapi";
 
+async function pageAccess(route: RouteData, path: string, viewer: Viewer) {
+  // Editors preview from the CMS, where they can already read this content,
+  // and may have no account on the site. The pass covers only this path.
+  return (await isPreviewing(path)) ? "allow" : routeAccess(route, viewer);
+}
+
 async function enforceRouteAccess(
   route: RouteData,
   path: string,
   viewer: Viewer
 ): Promise<void> {
-  // Editors preview from the CMS, where they can already read this content,
-  // and may have no account on the site. The pass covers only this path.
-  if (await isPreviewing(path)) return;
-
-  const access = routeAccess(route, viewer);
+  const access = await pageAccess(route, path, viewer);
   if (access === "login") redirect("/login");
   if (access === "not-found") notFound();
 }
@@ -140,11 +142,6 @@ function ogImages(media: StrapiMedia | null) {
   ];
 }
 
-/** Non-public routes must never be indexed, regardless of CMS SEO settings. */
-function isGatedRoute(route: RouteData): boolean {
-  return route.visibility !== "public" || route.allowedRoles.length > 0;
-}
-
 /**
  * Metadata for a resolved SDUI page. `pageNumber` > 1 marks a `/pagina/{n}`
  * virtual child: same parent pipeline, suffixed title, canonical on the
@@ -162,7 +159,8 @@ function pageMetadata(data: PageQueryResult, path: string, pageNumber = 1): Meta
   const canonical = absoluteUrl(
     pageNumber > 1 ? childPath(path, `pagina/${pageNumber}`) : path
   );
-  const noIndex = (seo?.noIndex ?? false) || isGatedRoute(route);
+  // Non-public routes must never be indexed, regardless of CMS SEO settings.
+  const noIndex = (seo?.noIndex ?? false) || isGated(route);
 
   return {
     title,
@@ -183,11 +181,22 @@ export interface SitePageProps {
   params: Promise<{ slug?: string[] }>;
 }
 
-export async function sitePageMetadata({ params }: SitePageProps): Promise<Metadata> {
+export async function sitePageMetadata(
+  { params }: SitePageProps,
+  viewer: Viewer
+): Promise<Metadata> {
   const { slug } = await params;
   const path = "/" + (slug ?? []).join("/");
 
   const resolved = await resolvePath(path);
+
+  // The redirect to the login page carries the metadata in its body.
+  if (
+    resolved.kind !== "not-found" &&
+    (await pageAccess(resolved.data.route!, resolved.path, viewer)) !== "allow"
+  ) {
+    return { robots: { index: false, follow: false } };
+  }
 
   switch (resolved.kind) {
     case "page":

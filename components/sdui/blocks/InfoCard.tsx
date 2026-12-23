@@ -1,5 +1,6 @@
 import type { InfoCardProps } from "@/types/blocks";
 import { ButtonLink, kindFromVariant } from "@/components/ui/Button";
+import MarkdownContent from "../MarkdownContent";
 
 export default function InfoCard({ title, body, cta }: InfoCardProps) {
   return (
@@ -26,11 +27,9 @@ export default function InfoCard({ title, body, cta }: InfoCardProps) {
           )}
 
           {body && (
-            <div
+            <MarkdownContent
+              content={body}
               className="prose prose-sm max-w-none mt-6 md:prose-base"
-              style={{ color: "color-mix(in srgb, var(--color-foues-navy) 90%, transparent)" }}
-              // Strapi v5 richtext is admin-authored HTML — trust the source
-              dangerouslySetInnerHTML={{ __html: body }}
             />
           )}
 

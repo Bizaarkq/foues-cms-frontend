@@ -3,6 +3,7 @@
  * REQ-T04: PageQueryResult contract for getPageByPath().
  */
 
+import type { RouteGate } from "@/lib/route-access";
 import type { SDUIBlock } from "./blocks";
 
 // ---------------------------------------------------------------------------
@@ -27,6 +28,8 @@ export interface RouteNavItem {
   visibility: 'public' | 'requires-login';
   /** Role keys allowed to see this route. Empty = no role restriction (visibility rules). */
   allowedRoles: string[];
+  /** Whether a published page answers at `path`. */
+  hasPage: boolean;
   children: RouteNavItem[];
 }
 
@@ -65,6 +68,8 @@ export interface RouteData {
   visibility: 'public' | 'requires-login';
   /** Role keys allowed to see this route. Empty = no role restriction (visibility rules). */
   allowedRoles: string[];
+  /** Restrictions of the sections above this route. */
+  ancestors: RouteGate[];
   page: PageData | null;
 }
 
@@ -82,6 +87,8 @@ export interface MobileNavItem {
     visibility: 'public' | 'requires-login';
     /** Role keys allowed to see this route. Empty = no role restriction (visibility rules). */
     allowedRoles: string[];
+    /** Restrictions of the sections above this route. */
+    ancestors: RouteGate[];
     active: boolean;
     type: RouteType;
     /** Whether the route has a page attached — a tap must always land on real content. */

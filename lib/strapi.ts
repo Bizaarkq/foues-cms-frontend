@@ -25,7 +25,7 @@ import type { SDUIBlock, BlockGroupContent, ArticleCategoryFilter } from "@/type
 import type { Article, DocumentCategory, RepoDocument } from "@/types/collections";
 import type { ButtonVariant } from "@/types/elements";
 import type { StrapiMedia } from "@/types/strapi";
-import { roleKeys } from "@/lib/route-access";
+import { isGated, roleKeys, type RouteGate } from "@/lib/route-access";
 import { env } from "./env";
 import { LEAF_BLOCK_FRAGMENTS, TYPENAME_TO_COMPONENT } from "./generated/blocks";
 import { cache } from "react";
@@ -203,6 +203,14 @@ const TOP_LEVEL_BLOCK_FRAGMENTS = /* GraphQL */ `
 // Unified page query (Decision #9 — single round-trip)
 // ---------------------------------------------------------------------------
 
+// Sections above a route. The last level only tells whether there are more: a
+// page nested deeper than this is closed, see mapAncestors().
+const ANCESTOR_LEVELS = 6;
+const ANCESTORS = Array.from({ length: ANCESTOR_LEVELS }).reduce<string>(
+  (parent) => `parent { active visibility allowed_roles { key } ${parent} }`,
+  "parent { documentId }"
+);
+
 const PAGE_BY_PATH_QUERY = /* GraphQL */ `
   query PageByPath($path: String!, $status: PublicationStatus!) {
     routeByPath: routes(filters: { path: { eq: $path } }, status: $status) {
@@ -214,12 +222,7 @@ const PAGE_BY_PATH_QUERY = /* GraphQL */ `
       active
       visibility
       allowed_roles { key }
-      parent {
-        active
-        parent {
-          active
-        }
-      }
+      ${ANCESTORS}
       page {
         documentId
         title
@@ -250,6 +253,7 @@ const PAGE_BY_PATH_QUERY = /* GraphQL */ `
       active
       visibility
       allowed_roles { key }
+      page { documentId }
       children(sort: "order:asc") {
         documentId
         path
@@ -260,6 +264,7 @@ const PAGE_BY_PATH_QUERY = /* GraphQL */ `
         active
         visibility
         allowed_roles { key }
+        page { documentId }
         children(sort: "order:asc") {
           documentId
           path
@@ -270,6 +275,7 @@ const PAGE_BY_PATH_QUERY = /* GraphQL */ `
           active
           visibility
           allowed_roles { key }
+          page { documentId }
           children(sort: "order:asc") {
             documentId
             path
@@ -280,6 +286,7 @@ const PAGE_BY_PATH_QUERY = /* GraphQL */ `
             active
             visibility
             allowed_roles { key }
+            page { documentId }
           }
         }
       }
@@ -298,6 +305,7 @@ const PAGE_BY_PATH_QUERY = /* GraphQL */ `
           page {
             documentId
           }
+          ${ANCESTORS}
         }
       }
     }
@@ -365,10 +373,14 @@ interface RawRouteNode {
   visibility?: string | null; // GraphQL serialises the enum as 'requires_login' (no hyphens allowed)
   allowed_roles?: RawAllowedRoles;
   children?: RawRouteNode[];
+  page?: { documentId: string } | null;
 }
 
 interface RawRouteParent {
-  active: boolean;
+  /** Missing on the last level, which was not read. */
+  active?: boolean;
+  visibility?: string | null;
+  allowed_roles?: RawAllowedRoles;
   parent?: RawRouteParent | null;
 }
 
@@ -406,6 +418,7 @@ interface PageByPathResponse {
         path: string;
         visibility?: string | null; // GraphQL serialises the enum as 'requires_login' (no hyphens allowed)
         allowed_roles?: RawAllowedRoles;
+        parent?: RawRouteParent | null;
         active: boolean;
         type: 'page' | 'section' | 'header';
         page: { documentId: string } | null;
@@ -441,6 +454,26 @@ function mapAllowedRoles(roles: RawAllowedRoles | undefined): string[] {
   return roleKeys(roles ?? []);
 }
 
+function isAncestorDisabled(parent: RawRouteParent | null | undefined): boolean {
+  if (!parent) return false;
+  return parent.active === false || isAncestorDisabled(parent.parent);
+}
+
+function mapAncestors(parent: RawRouteParent | null | undefined): RouteGate[] {
+  if (!parent) return [];
+  if (parent.active === undefined) {
+    console.error("[strapi] A route is nested deeper than ANCESTOR_LEVELS; it stays closed.");
+    return [{ visibility: "requires-login", allowedRoles: roleKeys([{ key: null }]) }];
+  }
+  return [
+    {
+      visibility: normalizeVisibility(parent.visibility),
+      allowedRoles: mapAllowedRoles(parent.allowed_roles),
+    },
+    ...mapAncestors(parent.parent),
+  ];
+}
+
 function mapRouteNode(r: RawRouteNode): RouteNavItem {
   return {
     documentId: r.documentId,
@@ -452,6 +485,7 @@ function mapRouteNode(r: RawRouteNode): RouteNavItem {
     active: r.active,
     visibility: normalizeVisibility(r.visibility),
     allowedRoles: mapAllowedRoles(r.allowed_roles),
+    hasPage: r.page != null,
     children: (r.children ?? [])
       .filter((c) => c.active !== false)
       .map(mapRouteNode),
@@ -488,12 +522,6 @@ export async function getPageByPath(
   // Resolve route (first match or null)
   const rawRoute = data.routeByPath[0] ?? null;
 
-  function isAncestorDisabled(parent: RawRouteParent | null | undefined): boolean {
-    if (!parent) return false;
-    if (parent.active === false) return true;
-    return isAncestorDisabled(parent.parent);
-  }
-
   const isRouteEnabled = rawRoute
     ? rawRoute.active !== false && !isAncestorDisabled(rawRoute.parent)
     : false;
@@ -507,6 +535,7 @@ export async function getPageByPath(
         slug: rawRoute.slug,
         visibility: normalizeVisibility(rawRoute.visibility),
         allowedRoles: mapAllowedRoles(rawRoute.allowed_roles),
+        ancestors: mapAncestors(rawRoute.parent),
         page: rawRoute.page
           ? {
               documentId: rawRoute.page.documentId,
@@ -537,7 +566,8 @@ export async function getPageByPath(
             path: item.route.path,
             visibility: normalizeVisibility(item.route.visibility),
             allowedRoles: mapAllowedRoles(item.route.allowed_roles),
-            active: item.route.active,
+            ancestors: mapAncestors(item.route.parent),
+            active: item.route.active && !isAncestorDisabled(item.route.parent),
             type: item.route.type,
             hasPage: item.route.page != null,
           }
@@ -1236,6 +1266,7 @@ const INDEXABLE_ROUTES_QUERY = /* GraphQL */ `
       visibility
       updatedAt
       allowed_roles { key }
+      ${ANCESTORS}
       page { documentId updatedAt }
     }
   }
@@ -1248,6 +1279,7 @@ interface IndexableRoutesResponse {
     visibility?: string | null; // GraphQL serialises the enum as 'requires_login' (no hyphens allowed)
     updatedAt: string | null;
     allowed_roles?: RawAllowedRoles;
+    parent?: RawRouteParent | null;
     page: { documentId: string; updatedAt: string | null } | null;
   }>;
 }
@@ -1271,8 +1303,12 @@ export async function getIndexableRoutes(): Promise<IndexableRoute[]> {
       .filter(
         (r) =>
           r.type === "page" &&
-          normalizeVisibility(r.visibility) === "public" &&
-          mapAllowedRoles(r.allowed_roles).length === 0 &&
+          !isAncestorDisabled(r.parent) &&
+          !isGated({
+            visibility: normalizeVisibility(r.visibility),
+            allowedRoles: mapAllowedRoles(r.allowed_roles),
+            ancestors: mapAncestors(r.parent),
+          }) &&
           r.page !== null
       )
       .map((r) => ({

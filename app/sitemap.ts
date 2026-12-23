@@ -12,6 +12,10 @@ import { getIndexableRoutes, getSitemapArticles } from "@/lib/strapi";
 import { absoluteUrl } from "@/lib/seo";
 import { env } from "@/lib/env";
 
+// Rendered per request: during docker build there is no CMS and no real address,
+// and the result would be served as is. The CMS data itself is cached.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [routes, articles] = await Promise.all([
     getIndexableRoutes(),

@@ -8,7 +8,7 @@
  * then filtered per request against the session role. A category is
  * visible when the session can either READ it (allowedRoles empty → any
  * logged-in user; else role ∈ allowedRoles — mirrors the navbar's
- * filterByVisibility pattern) OR UPLOAD to it (canUploadToCategory) —
+ * routeAccess pattern) OR UPLOAD to it (canUploadToCategory) —
  * an upload-only role must still see the category to reach its upload
  * form, even though the documents list itself stays read-rule-gated.
  *

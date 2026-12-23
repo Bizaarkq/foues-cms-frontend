@@ -38,6 +38,7 @@ export function LucideIcon({
   if (!Icon) return null;
   return (
     <Suspense fallback={null}>
+      {/* eslint-disable-next-line react-hooks/static-components -- cached per name at module level */}
       <Icon
         size={size}
         className={className}

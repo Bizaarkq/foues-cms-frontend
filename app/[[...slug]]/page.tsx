@@ -10,7 +10,7 @@ export const revalidate = 300;
 // pages enter the cache on their first visit.
 export const generateStaticParams = () => [];
 
-export const generateMetadata = sitePageMetadata;
+export const generateMetadata = (props: SitePageProps) => sitePageMetadata(props, null);
 
 export default function Page(props: SitePageProps) {
   return <SitePage {...props} viewer={null} />;

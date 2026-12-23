@@ -55,11 +55,35 @@ describe("submitForm", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("reports a failed save", async () => {
+  it.each([
+    [403, "No pudimos guardar tu respuesta. Comunícate con la facultad."],
+    [429, "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos."],
+    [500, "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos."],
+  ])("only asks to retry a failed save when it can work later (HTTP %i)", async (status, error) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     fetchMock
       .mockResolvedValueOnce(formResponse(["nombre"]))
-      .mockResolvedValueOnce(new Response("no", { status: 403 }));
-    expect((await submitForm({ formId: "f1", data: { nombre: "Ana" } })).ok).toBe(false);
+      .mockResolvedValueOnce(new Response("no", { status }));
+    expect(await submitForm({ formId: "f1", data: { nombre: "Ana" } })).toEqual({ ok: false, error });
+  });
+
+  it.each([
+    ["is unreachable", () => fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"))],
+    ["answers with an error", () => fetchMock.mockResolvedValueOnce(new Response("down", { status: 502 }))],
+  ])("says the service is unavailable when the CMS %s", async (_name, fail) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fail();
+    expect(await submitForm({ formId: "f1", data: { nombre: "Ana" } })).toEqual({
+      ok: false,
+      error: "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.",
+    });
+  });
+
+  it("says the form is gone only when the CMS confirms it", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("no", { status: 404 }));
+    expect(await submitForm({ formId: "f1", data: {} })).toEqual({
+      ok: false,
+      error: "Este formulario ya no está disponible.",
+    });
   });
 });

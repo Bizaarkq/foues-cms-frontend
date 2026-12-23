@@ -19,6 +19,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Home, Menu, X } from "lucide-react";
+import { navHref } from "@/lib/navigation";
 import type { RouteNavItem } from "@/types/page";
 import { LucideIcon } from "@/components/ui/LucideIcon";
 
@@ -58,7 +59,7 @@ function SheetNavRow({
   const [expanded, setExpanded] = useState(false);
   const hasChildren = item.children.length > 0;
   const label = item.label ?? item.slug ?? item.path;
-  const isClickable = item.type !== "header" && item.path != null;
+  const href = navHref(item);
 
   const rowText =
     depth === 0
@@ -77,10 +78,10 @@ function SheetNavRow({
 
   return (
     <li>
-      {isClickable ? (
+      {href ? (
         <div className="flex items-stretch gap-1">
           <Link
-            href={item.path}
+            href={href}
             onClick={onNavigate}
             className={`${rowBase} flex-1 active:bg-[var(--color-foues-surface-sunken)]`}
           >

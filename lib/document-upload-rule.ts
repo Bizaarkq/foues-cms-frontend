@@ -1,6 +1,6 @@
 /**
  * canReadCategory — the READ rule for a document category's document list
- * (same pattern as filterByVisibility in components/sdui/layouts/Navbar.tsx):
+ * (same pattern as routeAccess in lib/route-access.ts):
  * a category's documents are readable when its allowedRoles list is empty
  * (any logged-in user) or contains the session's role key.
  *
