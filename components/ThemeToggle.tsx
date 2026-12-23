@@ -34,7 +34,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={isDark ? "Usar el modo claro" : "Usar el modo oscuro"}
-      className="fixed bottom-20 right-4 z-50 rounded-full border border-[var(--color-foues-hairline)] p-3 shadow-md bg-[var(--color-foues-surface-raised)] text-[var(--color-foues-text-base)] lg:bottom-4"
+      className="fixed bottom-20 right-4 z-50 rounded-full border border-[var(--color-foues-hairline)] p-3 shadow-md bg-[var(--color-foues-surface-raised)] text-[var(--color-foues-text-base)] xl:bottom-4"
     >
       {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
     </button>

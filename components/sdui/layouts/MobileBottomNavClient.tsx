@@ -157,7 +157,7 @@ export function MobileBottomNavClient({ items, shortcuts, sheetFooter }: MobileB
   }, [open, close]);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       {/* The bar is fixed — this spacer reserves its height in the page flow */}
       <div
         aria-hidden
@@ -169,6 +169,7 @@ export function MobileBottomNavClient({ items, shortcuts, sheetFooter }: MobileB
       <div
         className={`fixed inset-0 z-[60] ${open ? "" : "pointer-events-none"}`}
         aria-hidden={!open}
+        inert={!open}
       >
         <button
           type="button"

@@ -108,7 +108,7 @@ export function Navbar({ navbar, viewer }: { navbar: NavbarData; viewer: Viewer 
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[var(--color-foues-hairline)] bg-[var(--color-foues-surface-raised)]">
-      <div className="foues-shell flex h-16 items-center justify-between gap-6 lg:h-[4.5rem]">
+      <div className="foues-shell flex h-16 items-center justify-between gap-6 xl:h-[4.5rem]">
         <Link
           href="/"
           className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-foues-accent)]"
@@ -124,8 +124,10 @@ export function Navbar({ navbar, viewer }: { navbar: NavbarData; viewer: Viewer 
           </span>
         </Link>
 
-        {/* Below lg the account and Campus Virtual are in the bottom sheet. */}
-        <div className="hidden items-center gap-3 lg:flex">
+        {/* The full menu needs about 1180px, so narrower screens use the bottom bar
+            (same breakpoint in MobileBottomNavClient and ThemeToggle).
+            Below xl the account and Campus Virtual are in the bottom sheet. */}
+        <div className="hidden items-center gap-3 xl:flex">
           {env.campusVirtualUrl && (
             <a
               href={env.campusVirtualUrl}
@@ -153,7 +155,7 @@ export function Navbar({ navbar, viewer }: { navbar: NavbarData; viewer: Viewer 
       </div>
 
       {items.length > 0 && (
-        <nav aria-label="Menú principal" className="foues-shell hidden pb-2 lg:block">
+        <nav aria-label="Menú principal" className="foues-shell hidden pb-2 xl:block">
           <ul className="-mx-2.5 flex flex-wrap items-center">
             {items.map((item) => (
               <NavItem key={item.documentId} item={item} />
