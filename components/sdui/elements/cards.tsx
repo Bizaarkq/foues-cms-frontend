@@ -10,13 +10,22 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CardStyle } from "@/types/blocks";
 import type { CardElement } from "@/types/elements";
-import { mediaUrl, mediaAlt } from "@/lib/media";
+import { mediaUrl, mediaAlt, mediaPosition } from "@/lib/media";
 
 const CARD_FOCUS =
   "rounded-[var(--radius-foues-card)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-foues-accent)]";
 const PHOTO_ZOOM = "object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]";
 const TITLE =
   "text-pretty font-semibold leading-snug tracking-[-0.01em] text-[var(--color-foues-heading)] decoration-[var(--color-foues-red)] decoration-2 underline-offset-4 group-[a]:group-hover:underline";
+
+interface CardProps {
+  item: CardElement;
+  /** Columns of the list on wide screens, to ask for a photo of that width. */
+  columns?: number;
+}
+
+const photoSizes = (columns = 3) =>
+  `(min-width:1280px) ${Math.round(1216 / columns)}px, (min-width:740px) ${Math.round(100 / columns)}vw, 100vw`;
 
 function CardFrame({ url, className = "", children }: { url: string | null; className?: string; children: ReactNode }) {
   return url ? (
@@ -32,7 +41,7 @@ function CardPhoto({ item, className, sizes }: { item: CardElement; className: s
   const url = mediaUrl(item.image);
   return (
     <div className={`relative shrink-0 overflow-hidden rounded-[var(--radius-foues-card)] bg-[var(--color-foues-tint)] ${className}`}>
-      {url && <Image src={url} alt={mediaAlt(item.image, item.title)} fill className={PHOTO_ZOOM} sizes={sizes} />}
+      {url && <Image src={url} alt={mediaAlt(item.image, item.title)} fill className={PHOTO_ZOOM} style={{ objectPosition: mediaPosition(item.image) }} sizes={sizes} />}
     </div>
   );
 }
@@ -41,10 +50,10 @@ function Tag({ children }: { children: ReactNode }) {
   return children ? <p className="text-sm text-[var(--color-foues-text-muted)]">{children}</p> : null;
 }
 
-export function CardDefault({ item }: { item: CardElement }) {
+export function CardDefault({ item, columns }: CardProps) {
   return (
     <CardFrame url={item.url}>
-      <CardPhoto item={item} className="aspect-[3/2] w-full" sizes="(max-width:640px) 100vw, 33vw" />
+      <CardPhoto item={item} className="aspect-[3/2] w-full" sizes={photoSizes(columns)} />
       <div className="mt-4 flex flex-col gap-1.5">
         <Tag>{item.tag}</Tag>
         <h3 className={`text-xl ${TITLE}`}>{item.title}</h3>
@@ -58,7 +67,7 @@ export function CardDefault({ item }: { item: CardElement }) {
   );
 }
 
-export function CardCompact({ item }: { item: CardElement }) {
+export function CardCompact({ item }: CardProps) {
   return (
     <CardFrame url={item.url}>
       <div className="flex h-full flex-col gap-1 border-t border-[var(--color-foues-hairline)] pt-4">
@@ -72,7 +81,7 @@ export function CardCompact({ item }: { item: CardElement }) {
   );
 }
 
-export function CardFeatured({ item }: { item: CardElement }) {
+export function CardFeatured({ item, columns }: CardProps) {
   const url = mediaUrl(item.image);
   return (
     <CardFrame url={item.url}>
@@ -84,7 +93,8 @@ export function CardFeatured({ item }: { item: CardElement }) {
               alt={mediaAlt(item.image, item.title)}
               fill
               className={`-z-20 ${PHOTO_ZOOM}`}
-              sizes="(max-width:640px) 100vw, 50vw"
+              style={{ objectPosition: mediaPosition(item.image) }}
+              sizes={photoSizes(columns)}
             />
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-transparent" aria-hidden="true" />
           </>
@@ -99,7 +109,7 @@ export function CardFeatured({ item }: { item: CardElement }) {
   );
 }
 
-export function CardHorizontal({ item }: { item: CardElement }) {
+export function CardHorizontal({ item }: CardProps) {
   return (
     <CardFrame url={item.url}>
       <div className="flex h-full items-start gap-4">
@@ -117,7 +127,7 @@ export function CardHorizontal({ item }: { item: CardElement }) {
 }
 
 /** card_style → variant component (O(1) lookup, unknown falls back to default). */
-export const CARD_COMPONENTS: Record<CardStyle, ({ item }: { item: CardElement }) => React.JSX.Element> = {
+export const CARD_COMPONENTS: Record<CardStyle, (props: CardProps) => React.JSX.Element> = {
   default: CardDefault,
   compact: CardCompact,
   featured: CardFeatured,

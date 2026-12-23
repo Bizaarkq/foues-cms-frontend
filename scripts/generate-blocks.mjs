@@ -16,7 +16,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = join(ROOT, "lib/generated/blocks.ts");
 
 const SECTION = "blocks.section";
-const MEDIA = "documentId url alternativeText width height mime name";
+const MEDIA = "documentId url alternativeText width height focalPoint mime name";
 
 /**
  * @type {Record<string, string>}

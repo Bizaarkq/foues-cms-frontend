@@ -16,6 +16,7 @@
  *     (footer, global-theme, block-group, staff, organizational-unit, form…
  *      all ride inside the unified page query, so every page fetch must expire;
  *      'routes' also covers the global-theme query tag)
+ *   - event media.update/media.delete (no model) → every tag whose content shows photos
  *   - missing model      → 200 no-op
  *   - missing/wrong secret → 401
  *
@@ -55,7 +56,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const model = body.model;
+  // Media events carry the file, not the entries that use it.
+  const isMediaChange = body.event === 'media.update' || body.event === 'media.delete';
+  const model = isMediaChange ? 'media' : body.model;
 
   // No model at all (e.g. Strapi's "trigger" test button) — safe no-op
   if (!model || typeof model !== 'string') {
@@ -65,6 +68,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const tags: string[] = [];
 
   switch (model) {
+    case 'media':
+      // 'routes' covers the footer logo and the theme.
+      tags.push('pages', 'routes', 'articles', 'magazine-issues');
+      break;
+
     case 'route':
       // Every page fetch also carries the 'routes' tag, so this expires
       // all cached pages (the nav tree renders on every one of them).

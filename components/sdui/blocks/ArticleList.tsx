@@ -113,7 +113,7 @@ export async function ArticleGrid({
         style={gridStyle}
       >
         {articles.map((article) => (
-          <CardComponent key={article.documentId} item={toCard(article)} />
+          <CardComponent key={article.documentId} item={toCard(article)} columns={colCount} />
         ))}
       </div>
       <PaginationNav

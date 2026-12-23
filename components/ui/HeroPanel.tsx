@@ -3,7 +3,7 @@ import Image from "next/image";
 import { DentalArch } from "./DentalArch";
 
 interface HeroPanelProps {
-  image: { url: string; alt: string } | null;
+  image: { url: string; alt: string; position?: string } | null;
   /** CSS background laid over the photo. Without one, the text gets a shadow to stay readable. */
   scrim: string | null;
   /** Tailwind min-height of the panel. */
@@ -27,6 +27,7 @@ export function HeroPanel({ image, scrim, height, children }: HeroPanelProps) {
               priority
               sizes="100vw"
               className="-z-20 object-cover object-center"
+              style={{ objectPosition: image.position }}
             />
             {scrim && <div className="absolute inset-0 -z-10" style={{ background: scrim }} aria-hidden="true" />}
           </>

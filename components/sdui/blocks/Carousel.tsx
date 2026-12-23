@@ -1,5 +1,5 @@
 import type { CarouselBlockProps } from "@/types/blocks";
-import { mediaUrl, mediaAlt } from "@/lib/media";
+import { mediaUrl, mediaAlt, mediaPosition } from "@/lib/media";
 import CarouselClient, { type ResolvedSlide } from "./CarouselClient";
 
 /**
@@ -19,6 +19,7 @@ export default function Carousel({ title, slides, autoplay }: CarouselBlockProps
       {
         url,
         alt: mediaAlt(slide.image, slide.title ?? ""),
+        position: mediaPosition(slide.image),
         width: slide.image?.width ?? null,
         height: slide.image?.height ?? null,
         title: slide.title,

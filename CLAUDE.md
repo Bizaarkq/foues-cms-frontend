@@ -78,7 +78,7 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 - The cached pages rebuild in the background after 5 minutes (`revalidate = 300`) so a block that failed to load recovers on its own. Client components must not read the current date while rendering: the HTML may be days old (see `KeyDatesCalendarClient`).
 
 - All page data: `next: { revalidate: 86400 }` (24 h ISR) + tags `page:{path}`, `pages`, `routes`. Magazine queries tag `magazine-issues` / `magazine-issue:{slug}`. Document repository queries tag `documents`. Site settings query tags `site-settings`. Theme query tags `routes`.
-- `app/api/revalidate/route.ts` — Strapi webhook target (secret via `x-revalidate-secret` header, `body.secret` fallback). Uses `revalidateTag(tag, { expire: 0 })` for immediate expiry. Model mapping: `route` → `routes`; `page` → `pages` + `page:{path}`; `magazine-issue` → `magazine-issues` + `magazine-issue:{slug}`; `document` / `document-category` → `documents`; `site-setting` → `site-settings`; **any other model** → `pages` + `routes` (footer, global-theme, block-group, staff, organizational-unit and form all ride inside the unified page query, so every page fetch must expire). The Strapi-side webhook is configured in the CMS admin — it must have create/update/delete/publish/unpublish entry events enabled for ALL content types that feed rendering.
+- `app/api/revalidate/route.ts` — Strapi webhook target (secret via `x-revalidate-secret` header, `body.secret` fallback). Uses `revalidateTag(tag, { expire: 0 })` for immediate expiry. Model mapping: `route` → `routes`; `page` → `pages` + `page:{path}`; `magazine-issue` → `magazine-issues` + `magazine-issue:{slug}`; `document` / `document-category` → `documents`; `site-setting` → `site-settings`; a changed or deleted photo (`media.update` / `media.delete`, no model) → `pages` + `routes` + `articles` + `magazine-issues`; **any other model** → `pages` + `routes` (footer, global-theme, block-group, staff, organizational-unit and form all ride inside the unified page query, so every page fetch must expire). The Strapi-side webhook is configured in the CMS admin — it must have create/update/delete/publish/unpublish entry events enabled for ALL content types that feed rendering, plus media update/delete.
 
 ## Draft preview
 
@@ -91,6 +91,11 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 ## Dates
 
 Format CMS dates with `formatDate` (`lib/format-date.ts`), never `toLocaleDateString`: the server runs in UTC and visitors do not, so a local format shows the wrong day and breaks hydration.
+
+## Photos
+
+- Editors upload one good original. `next/image` resizes it for each screen from `sizes`, so **set `sizes` to the width the photo really takes**; Strapi's own `formats` are not used.
+- Any photo cropped with `object-cover` gets `style={{ objectPosition: mediaPosition(media) }}` (`lib/media.ts`): the focal point set in the media library stays in view. Queries must ask for `focalPoint`.
 
 ## Visual editor (live view)
 

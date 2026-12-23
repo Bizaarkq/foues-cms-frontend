@@ -10,6 +10,8 @@ export interface StrapiMedia {
   alternativeText: string | null;
   width: number | null;
   height: number | null;
+  /** In percent. Unchecked JSON: read it with `mediaPosition()`. */
+  focalPoint?: { x?: unknown; y?: unknown } | null;
   mime: string;
   name: string;
 }
