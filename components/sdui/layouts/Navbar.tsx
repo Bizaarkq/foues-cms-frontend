@@ -3,10 +3,7 @@
  * RSC (sin "use client"). Recibe NavbarData desde getPageByPath().
  * Dropdown: grupo `group` + `group-hover:flex` sin JavaScript.
  *
- * Lógica de items por type:
- * - 'section': link si path no es null, span si no. Dropdown si children.length > 0
- * - 'header': siempre span (no clickeable). Dropdown si children.length > 0
- * - 'page': Link href. Dropdown si children.length > 0
+ * Qué entradas se muestran y cuáles enlazan: lib/navigation.ts.
  */
 
 import Link from "next/link";
@@ -14,32 +11,9 @@ import { ChevronDown, Monitor, LogIn } from "lucide-react";
 import type { NavbarData, RouteNavItem } from "@/types/page";
 import { signOut } from "@/lib/auth";
 import { env } from "@/lib/env";
-import { viewerRole, type Viewer } from "@/lib/viewer";
+import { menuItems, navHref } from "@/lib/navigation";
+import type { Viewer } from "@/lib/viewer";
 import { UserMenu } from "./UserMenu";
-
-/**
- * Drops requires-login items for anonymous visitors and role-gated items
- * (allowedRoles non-empty) for users whose role key is not in the list,
- * recursively. Removing a parent removes its whole subtree — children of
- * a hidden group are never shown, regardless of their own visibility.
- */
-export function filterByVisibility(
-  items: RouteNavItem[],
-  isLoggedIn: boolean,
-  roleKey: string | null
-): RouteNavItem[] {
-  return items
-    .filter((item) => isLoggedIn || item.visibility !== "requires-login")
-    .filter(
-      (item) =>
-        item.allowedRoles.length === 0 ||
-        (roleKey !== null && item.allowedRoles.includes(roleKey))
-    )
-    .map((item) => ({
-      ...item,
-      children: filterByVisibility(item.children, isLoggedIn, roleKey),
-    }));
-}
 
 function NavItem({ item }: { item: RouteNavItem }) {
   const hasChildren = item.children.length > 0;
@@ -48,50 +22,23 @@ function NavItem({ item }: { item: RouteNavItem }) {
   const triggerClass =
     "flex items-center gap-1 rounded px-3 py-2 text-sm font-semibold text-[var(--color-foues-text-body)] hover:bg-[var(--color-foues-surface-sunken)] hover:text-[var(--color-foues-navy)] transition-colors";
 
-  let trigger: React.ReactNode;
-
-  if (item.type === 'header') {
-    // Header: always non-clickable span
-    trigger = (
-      <span className={`${triggerClass} cursor-default`} aria-haspopup={hasChildren ? "true" : undefined}>
-        <span className="group-hover:text-[var(--color-foues-navy)] transition-colors">
-          {label}
-        </span>
-        {hasChildren && (
-          <ChevronDown className="h-4 w-4 text-[var(--color-foues-text-muted)] transition-transform group-hover:rotate-180" />
-        )}
-      </span>
-    );
-  } else if (item.type === 'section') {
-    // Section: link if path is non-null, span otherwise
-    trigger = item.path ? (
-      <Link href={item.path} className={triggerClass} aria-haspopup={hasChildren ? "true" : undefined}>
-        {label}
-        {hasChildren && (
-          <ChevronDown className="h-4 w-4 text-[var(--color-foues-text-muted)] transition-transform group-hover:rotate-180" />
-        )}
-      </Link>
-    ) : (
-      <span className={`${triggerClass} cursor-default`} aria-haspopup={hasChildren ? "true" : undefined}>
-        <span className="group-hover:text-[var(--color-foues-navy)] transition-colors">
-          {label}
-        </span>
-        {hasChildren && (
-          <ChevronDown className="h-4 w-4 text-[var(--color-foues-text-muted)] transition-transform group-hover:rotate-180" />
-        )}
-      </span>
-    );
-  } else {
-    // page: always a link
-    trigger = (
-      <Link href={item.path} className={triggerClass} aria-haspopup={hasChildren ? "true" : undefined}>
-        {label}
-        {hasChildren && (
-          <ChevronDown className="h-4 w-4 text-[var(--color-foues-text-muted)] transition-transform group-hover:rotate-180" />
-        )}
-      </Link>
-    );
-  }
+  const href = navHref(item);
+  const chevron = hasChildren && (
+    <ChevronDown className="h-4 w-4 text-[var(--color-foues-text-muted)] transition-transform group-hover:rotate-180" />
+  );
+  // Without a page the entry only opens its list; a button keeps it reachable
+  // with the keyboard, which is what reveals the list (focus-within).
+  const trigger = href ? (
+    <Link href={href} className={triggerClass} aria-haspopup={hasChildren ? "true" : undefined}>
+      {label}
+      {chevron}
+    </Link>
+  ) : (
+    <button type="button" className={`${triggerClass} cursor-default text-left`} aria-haspopup="true">
+      {label}
+      {chevron}
+    </button>
+  );
 
   return (
     <li className="relative group">
@@ -102,15 +49,16 @@ function NavItem({ item }: { item: RouteNavItem }) {
         <ul className="absolute left-0 top-full z-10 hidden min-w-56 flex-col rounded-md border border-[var(--color-foues-border)] bg-[var(--color-foues-surface-raised)] py-2 shadow-lg group-hover:flex group-focus-within:flex">
           {item.children.map((child) => {
             const childLabel = child.label ?? child.slug ?? child.path;
+            const childHref = navHref(child);
             return (
               <li key={child.documentId}>
-                {child.type === 'header' ? (
+                {childHref === null ? (
                   <span className="block px-4 py-2 text-sm font-semibold text-[var(--color-foues-text-muted)] cursor-default">
                     {childLabel}
                   </span>
                 ) : (
                   <Link
-                    href={child.path}
+                    href={childHref}
                     className="block px-4 py-2 text-sm text-[var(--color-foues-text-body)] hover:bg-[var(--color-foues-surface-sunken)] hover:text-[var(--color-foues-navy)]"
                   >
                     {childLabel}
@@ -120,15 +68,16 @@ function NavItem({ item }: { item: RouteNavItem }) {
                   <ul className="border-l border-[var(--color-foues-border)] pl-2">
                     {child.children.map((grandchild) => {
                       const gcLabel = grandchild.label ?? grandchild.slug ?? grandchild.path;
+                      const gcHref = navHref(grandchild);
                       return (
                         <li key={grandchild.documentId}>
-                          {grandchild.type === 'header' ? (
+                          {gcHref === null ? (
                             <span className="block px-4 py-1.5 text-sm text-[var(--color-foues-text-faint)] cursor-default">
                               {gcLabel}
                             </span>
                           ) : (
                             <Link
-                              href={grandchild.path}
+                              href={gcHref}
                               className="block px-4 py-1.5 text-sm text-[var(--color-foues-text-muted)] hover:bg-[var(--color-foues-surface-sunken)] hover:text-[var(--color-foues-navy)]"
                             >
                               {gcLabel}
@@ -149,7 +98,7 @@ function NavItem({ item }: { item: RouteNavItem }) {
 }
 
 export function Navbar({ navbar, viewer }: { navbar: NavbarData; viewer: Viewer }) {
-  const visibleItems = filterByVisibility(navbar.items, viewer != null, viewerRole(viewer));
+  const items = menuItems(navbar.items, viewer);
 
   async function doSignOut() {
     'use server';
@@ -219,12 +168,9 @@ export function Navbar({ navbar, viewer }: { navbar: NavbarData; viewer: Viewer 
 
           {/* Nav items */}
           <ul className="hidden md:flex items-center gap-1">
-            {visibleItems
-              .flatMap((root) => root.children)
-              .sort((a, b) => a.order - b.order)
-              .map((item) => (
-                <NavItem key={item.documentId} item={item} />
-              ))}
+            {items.map((item) => (
+              <NavItem key={item.documentId} item={item} />
+            ))}
           </ul>
         </nav>
       </div>

@@ -1,6 +1,6 @@
 /**
  * MobileBottomNav — RSC wrapper for the mobile bottom navigation (issue #3).
- * Takes the viewer from the page, applies the same visibility filtering as the desktop
+ * Takes the viewer from the page, applies the same menu rules as the desktop
  * Navbar, and validates the CMS-governed bar shortcuts before handing a
  * plain, serializable payload to the isolated client component.
  *
@@ -22,8 +22,9 @@ import { LogIn, LogOut, Monitor } from "lucide-react";
 import type { NavbarData } from "@/types/page";
 import { signOut } from "@/lib/auth";
 import { env } from "@/lib/env";
-import { viewerRole, type Viewer } from "@/lib/viewer";
-import { filterByVisibility } from "./Navbar";
+import { menuItems } from "@/lib/navigation";
+import { routeAccess } from "@/lib/route-access";
+import type { Viewer } from "@/lib/viewer";
 import { MobileBottomNavClient, type MobileBarShortcut } from "./MobileBottomNavClient";
 
 function SheetAccount({
@@ -64,32 +65,19 @@ function SheetAccount({
 }
 
 export function MobileBottomNav({ navbar, viewer }: { navbar: NavbarData; viewer: Viewer }) {
-  const isLoggedIn = viewer != null;
-  const roleKey = viewerRole(viewer);
-
   async function doSignOut() {
     'use server';
     await signOut({ redirectTo: '/' });
   }
 
-  // Same shape the desktop Navbar renders: root containers flattened to
-  // their children, ordered by route.order.
-  const menuItems = filterByVisibility(navbar.items, isLoggedIn, roleKey)
-    .flatMap((root) => root.children)
-    .sort((a, b) => a.order - b.order);
+  const items = menuItems(navbar.items, viewer);
 
   const shortcuts: MobileBarShortcut[] = navbar.mobileNav
     .filter((item) => {
       if (item.external_url) return true;
       if (!item.route) return false;
       if (!item.route.active || !item.route.hasPage || !item.route.path) return false;
-      if (item.route.visibility === "requires-login" && !isLoggedIn) return false;
-      if (
-        item.route.allowedRoles.length > 0 &&
-        (roleKey === null || !item.route.allowedRoles.includes(roleKey))
-      )
-        return false;
-      return true;
+      return routeAccess(item.route, viewer) === "allow";
     })
     .slice(0, 3)
     .map((item) => ({
@@ -148,6 +136,6 @@ export function MobileBottomNav({ navbar, viewer }: { navbar: NavbarData; viewer
   );
 
   return (
-    <MobileBottomNavClient items={menuItems} shortcuts={shortcuts} sheetFooter={sheetFooter} />
+    <MobileBottomNavClient items={items} shortcuts={shortcuts} sheetFooter={sheetFooter} />
   );
 }

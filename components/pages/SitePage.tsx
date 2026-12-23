@@ -29,7 +29,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getPageByPath } from "@/lib/strapi";
-import { routeAccess } from "@/lib/route-access";
+import { isGated, routeAccess } from "@/lib/route-access";
 import type { Viewer } from "@/lib/viewer";
 import { isPreviewing } from "@/lib/draft-session";
 import { mediaUrl } from "@/lib/media";
@@ -140,11 +140,6 @@ function ogImages(media: StrapiMedia | null) {
   ];
 }
 
-/** Non-public routes must never be indexed, regardless of CMS SEO settings. */
-function isGatedRoute(route: RouteData): boolean {
-  return route.visibility !== "public" || route.allowedRoles.length > 0;
-}
-
 /**
  * Metadata for a resolved SDUI page. `pageNumber` > 1 marks a `/pagina/{n}`
  * virtual child: same parent pipeline, suffixed title, canonical on the
@@ -162,7 +157,8 @@ function pageMetadata(data: PageQueryResult, path: string, pageNumber = 1): Meta
   const canonical = absoluteUrl(
     pageNumber > 1 ? childPath(path, `pagina/${pageNumber}`) : path
   );
-  const noIndex = (seo?.noIndex ?? false) || isGatedRoute(route);
+  // Non-public routes must never be indexed, regardless of CMS SEO settings.
+  const noIndex = (seo?.noIndex ?? false) || isGated(route);
 
   return {
     title,
