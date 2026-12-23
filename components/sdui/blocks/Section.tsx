@@ -22,7 +22,7 @@ export default function Section({ name, section_columns, children, pagePath, pag
     <section className="foues-block" data-sdui-section={name ?? undefined}>
       <div className="foues-shell">
         <div className="foues-nested grid grid-cols-12">
-          <div className={`grid grid-cols-12 gap-y-10 md:gap-x-10 ${sectionColSpan(section_columns)}`}>
+          <div className={`grid grid-cols-12 gap-y-10 md:gap-x-6 ${sectionColSpan(section_columns)}`}>
             {children.map((group) => (
               <div
                 key={group.id}

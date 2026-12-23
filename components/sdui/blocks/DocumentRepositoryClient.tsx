@@ -200,7 +200,7 @@ function CategorySection({
                 PDF
               </span>
               <span
-                className="text-pretty font-medium"
+                className="min-w-0 text-pretty font-medium [overflow-wrap:anywhere]"
                 style={{ color: "var(--color-foues-text-base)" }}
               >
                 {doc.title}

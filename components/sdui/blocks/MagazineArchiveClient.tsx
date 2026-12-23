@@ -81,7 +81,7 @@ export function MagazineArchiveClient({ issues }: { issues: ArchiveIssue[] }) {
                       alt={`Portada de ${issue.title}`}
                       fill
                       className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
-                      sizes="(max-width:640px) 100vw, (max-width:768px) 50vw, (max-width:1280px) 33vw, 25vw"
+                      sizes="(max-width:720px) 50vw, (max-width:1100px) 33vw, 25vw"
                     />
                   </div>
                 ) : (

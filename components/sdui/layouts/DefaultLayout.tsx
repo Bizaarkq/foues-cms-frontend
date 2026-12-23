@@ -1,6 +1,7 @@
 /**
  * DefaultLayout — standard page wrapper with Navbar and Footer.
  * Used for layout: "default" pages (standard content width).
+ * Each block brings its own width and margins (`.foues-shell`), so <main> has none.
  */
 
 import type { NavbarData, FooterData } from "@/types/page";
