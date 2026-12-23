@@ -85,8 +85,9 @@ export async function submitForm(input: { formId: string; data: unknown }): Prom
     if (!res.ok) {
       const body = await res.text().catch(() => "(unreadable)");
       console.error(`[submitForm] Strapi POST failed: HTTP ${res.status} — ${body}`);
-      // A 4xx (missing permission, wrong data) stays the same however often it is sent.
-      return { ok: false, error: res.status >= 500 ? UNAVAILABLE : REJECTED };
+      // Missing permission or wrong data stay the same however often it is sent.
+      const canRetry = res.status >= 500 || res.status === 408 || res.status === 429;
+      return { ok: false, error: canRetry ? UNAVAILABLE : REJECTED };
     }
     return { ok: true };
   } catch (err) {

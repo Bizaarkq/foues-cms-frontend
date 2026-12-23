@@ -57,6 +57,7 @@ describe("submitForm", () => {
 
   it.each([
     [403, "No pudimos guardar tu respuesta. Comunícate con la facultad."],
+    [429, "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos."],
     [500, "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos."],
   ])("only asks to retry a failed save when it can work later (HTTP %i)", async (status, error) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
