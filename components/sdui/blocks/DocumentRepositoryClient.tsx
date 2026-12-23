@@ -151,7 +151,7 @@ function CategorySection({
         {category.name}
         {category.canRead && documents.length > 0 && (
           <span
-            className="ml-3 align-middle text-xs font-normal tabular-nums text-[var(--color-foues-text-muted)]"
+            className="ml-3 whitespace-nowrap align-middle text-xs font-normal tabular-nums text-[var(--color-foues-text-muted)]"
             aria-label={`${documents.length} documentos`}
           >
             {documents.length} {documents.length === 1 ? "documento" : "documentos"}
@@ -183,22 +183,22 @@ function CategorySection({
       <ul className="mt-4 flex flex-col divide-y divide-[var(--color-foues-hairline)]">
         {documents.map((doc) => {
           const meta = (
-            <span className="flex shrink-0 items-baseline gap-4">
-              <span className="hidden text-sm tabular-nums text-[var(--color-foues-text-muted)] sm:inline">
-                {doc.publishedAt &&
-                  formatDate(doc.publishedAt, { year: "numeric", month: "short", day: "numeric" })}
-                {formatFileSize(doc.fileSize) && ` · ${formatFileSize(doc.fileSize)}`}
-              </span>
+            <span className="text-sm tabular-nums text-[var(--color-foues-text-muted)]">
+              {doc.publishedAt &&
+                formatDate(doc.publishedAt, { year: "numeric", month: "short", day: "numeric" })}
+              {formatFileSize(doc.fileSize) && ` · ${formatFileSize(doc.fileSize)}`}
             </span>
           );
           const titleBlock = (
-            <span className="flex min-w-0 items-center gap-3">
-              <span
-                className="shrink-0 rounded-md border border-[var(--color-foues-border-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-foues-text-muted)]"
-                aria-hidden="true"
-              >
-                PDF
-              </span>
+            <span className="flex min-w-0 items-start gap-3">
+              {doc.hasFile && (
+                <span
+                  className="mt-0.5 shrink-0 rounded-md border border-[var(--color-foues-border-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-foues-text-muted)]"
+                  aria-hidden="true"
+                >
+                  PDF
+                </span>
+              )}
               <span
                 className="min-w-0 text-pretty font-medium [overflow-wrap:anywhere]"
                 style={{ color: "var(--color-foues-text-base)" }}
@@ -213,10 +213,10 @@ function CategorySection({
                 <a
                   href={`/api/documents/${doc.documentId}`}
                   aria-label={`Descargar ${doc.title}`}
-                  className="group flex items-center justify-between gap-4 py-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-foues-accent)] motion-safe:transition-colors hover:bg-[color-mix(in_srgb,var(--color-foues-accent)_5%,transparent)]"
+                  className="group flex flex-col gap-2 py-4 @2xl:flex-row @2xl:items-center @2xl:justify-between @2xl:gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-foues-accent)] motion-safe:transition-colors hover:bg-[color-mix(in_srgb,var(--color-foues-accent)_5%,transparent)]"
                 >
                   {titleBlock}
-                  <span className="flex shrink-0 items-center gap-4">
+                  <span className="flex shrink-0 items-center justify-between gap-4">
                     {meta}
                     <span className="flex items-center gap-1 text-sm font-medium text-[var(--color-foues-accent)]">
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -227,9 +227,12 @@ function CategorySection({
               ) : (
                 // No file attached (still processing or misconfigured
                 // entry): render the same row, just not clickable.
-                <div className="flex items-center justify-between gap-4 py-4">
+                <div className="flex flex-col gap-2 py-4 @2xl:flex-row @2xl:items-center @2xl:justify-between @2xl:gap-4">
                   {titleBlock}
-                  {meta}
+                  <span className="flex shrink-0 items-center justify-between gap-4">
+                    {meta}
+                    <span className="text-sm text-[var(--color-foues-text-muted)]">Archivo no disponible</span>
+                  </span>
                 </div>
               )}
             </li>
