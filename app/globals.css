@@ -74,7 +74,7 @@
 
   /* Design-system tokens — derived from the CMS palette (see ThemeVars), so
      changing a colour in the CMS changes them too. Never put a hex here. */
-  --color-foues-on-action: #ffffff; /* label on action-primary; the one fixed colour */
+  --color-foues-on-action: #ffffff; /* label on action-primary: fixed, like the overlay below */
   --color-foues-inverse-ink: var(--color-foues-ground); /* label on a white button over a dark ground */
   --color-foues-hairline: var(--color-foues-border-subtle);
   --color-foues-heading: var(--color-foues-navy);
