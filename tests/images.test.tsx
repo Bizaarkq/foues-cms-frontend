@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import Carousel from "@/components/sdui/blocks/Carousel";
 import HeroLanding from "@/components/sdui/blocks/HeroLanding";
 import HeroPage from "@/components/sdui/blocks/HeroPage";
+import PhotoGallery from "@/components/sdui/blocks/PhotoGallery";
 import StaffSection from "@/components/sdui/blocks/StaffSection";
 import { CardDefault, CardFeatured, CardHorizontal } from "@/components/sdui/elements/cards";
 import { mediaPosition } from "@/lib/media";
@@ -44,4 +45,20 @@ describe.each(Object.keys(blocks(photo(null))) as (keyof ReturnType<typeof block
     expect(render(blocks(photo({ x: 20, y: 75 }))[name])).toContain("object-position:20% 75%");
     expect(render(blocks(photo(null))[name])).not.toContain("object-position");
   });
+});
+
+it("asks for smaller gallery photos the more columns there are", () => {
+  const sizes = (photo_columns: string) =>
+    render(<PhotoGallery {...({ title: null, subtitle: null, images: [photo(null)], photo_columns } as ComponentProps<typeof PhotoGallery>)} />).match(/sizes="\(min-width:1280px\) (\d+)px/)?.[1];
+  expect([sizes("col_2"), sizes("col_3"), sizes("col_4")]).toEqual(["600", "395", "292"]);
+});
+
+it("asks for a card photo as wide as the columns of the list", () => {
+  const item = { image: photo(null), title: "T", description: null, url: null, tag: null } as never;
+  const wide = "(min-width:1280px) 1216px, (min-width:740px) 100vw, 100vw";
+  const thirds = "(min-width:1280px) 405px, (min-width:740px) 33vw, 100vw";
+  for (const Card of [CardDefault, CardFeatured]) {
+    expect(render(<Card item={item} columns={1} />)).toContain(`sizes="${wide}"`);
+    expect(render(<Card item={item} columns={3} />)).toContain(`sizes="${thirds}"`);
+  }
 });

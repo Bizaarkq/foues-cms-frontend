@@ -3,6 +3,13 @@ import type { PhotoGalleryProps } from "@/types/blocks";
 import { BlockShell } from "@/components/ui/BlockShell";
 import { mediaUrl, mediaAlt } from "@/lib/media";
 
+/** Width of a photo for each number of columns, so the browser asks for the right file. */
+const SIZES: Record<string, string> = {
+  col_2: "(min-width:1280px) 600px, (min-width:500px) 50vw, 100vw",
+  col_3: "(min-width:1280px) 395px, (min-width:975px) 33vw, 50vw",
+  col_4: "(min-width:1280px) 292px, (min-width:1120px) 25vw, (min-width:835px) 33vw, 50vw",
+};
+
 const COLS_MAP: Record<string, string> = {
   col_2: "columns-1 @md:columns-2",
   col_3: "columns-2 @4xl:columns-3",
@@ -28,7 +35,7 @@ export default function PhotoGallery({ title, subtitle, images, photo_columns }:
                 alt={mediaAlt(img, "")}
                 width={img.width ?? 600}
                 height={img.height ?? 400}
-                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                sizes={SIZES[photo_columns] ?? SIZES.col_3}
                 className="w-full object-cover"
               />
             </div>

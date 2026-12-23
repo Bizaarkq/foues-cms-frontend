@@ -25,7 +25,7 @@ function StaffCard({ member }: { member: StaffMemberItem }) {
             src={url}
             alt={mediaAlt(member.foto, member.nombre)}
             fill
-            sizes="(min-width: 1024px) 25vw, 50vw"
+            sizes="(min-width:1280px) 286px, (min-width:1100px) 25vw, (min-width:740px) 33vw, 50vw"
             className="object-cover object-top"
             style={{ objectPosition: mediaPosition(member.foto) }}
           />

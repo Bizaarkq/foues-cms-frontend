@@ -50,7 +50,7 @@ function SlideFigure({ slide }: { slide: ResolvedSlide }) {
           src={slide.url}
           alt={slide.alt}
           fill
-          sizes="(min-width: 1024px) 1216px, 100vw"
+          sizes="(min-width:1280px) 1216px, 100vw"
           className="object-cover"
           style={{ objectPosition: slide.position }}
         />
