@@ -1,4 +1,4 @@
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
@@ -28,6 +28,7 @@ export default function MarkdownContent({ content, className }: MarkdownContentP
         // SAFE_HTML adds the prefix to every id; twice would break footnotes.
         remarkRehypeOptions={{ clobberPrefix: "" }}
         rehypePlugins={[rehypeRaw, [rehypeSanitize, SAFE_HTML]]}
+        urlTransform={(url) => (url.startsWith("tel:") ? url : defaultUrlTransform(url))}
         components={{
           a({ href, children, ...props }) {
             if (href && VIDEO_EXT.test(href)) {

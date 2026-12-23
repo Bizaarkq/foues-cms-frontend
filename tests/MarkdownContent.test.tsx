@@ -47,6 +47,10 @@ describe("MarkdownContent", () => {
     expect(html).not.toMatch(/href="#[^>]*target="_blank"/);
   });
 
+  it.each(["[Llamar](tel:+50322001100)", '<a href="tel:+50322001100">Llamar</a>'])("keeps the phone link %s", (content) => {
+    expect(render(content)).toContain('<a href="tel:+50322001100"');
+  });
+
   it("keeps the formatting the CMS editor writes", () => {
     const html = render("**a** <u>b</u>\n\n| x |\n|---|\n| y |\n\n[v](https://cms.test/a.mp4)\n\n![foto](/uploads/a.png)");
     for (const part of ["<strong>a</strong>", "<u>b</u>", "<table>", "<video", 'src="/uploads/a.png"']) {
