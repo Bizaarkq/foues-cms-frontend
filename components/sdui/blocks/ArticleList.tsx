@@ -10,7 +10,7 @@
 
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Newspaper } from "lucide-react";
+import { CloudOff, Newspaper } from "lucide-react";
 import type { CSSProperties } from "react";
 import { getArticles } from "@/lib/strapi";
 import { EmptyState } from "@/components/sdui/EmptyState";
@@ -62,7 +62,8 @@ export default function ArticleList(props: ArticleListProps) {
   );
 }
 
-async function ArticleGrid({
+/** Exported for its tests: static markup cannot wait for a Suspense child. */
+export async function ArticleGrid({
   category_filter,
   page_size,
   card_style,
@@ -73,11 +74,19 @@ async function ArticleGrid({
   const page = pageNumber ?? 1;
   const pageSize = Math.min(Math.max(page_size ?? 9, 1), 24);
 
-  const { articles, pagination } = await getArticles({
+  const result = await getArticles({
     category: category_filter ?? "all",
     page,
     pageSize,
   });
+
+  // A 404 here would make search engines drop a page that still exists.
+  if (!result) {
+    return (
+      <EmptyState icon={CloudOff} message="No pudimos cargar los artículos. Inténtalo de nuevo en unos minutos." />
+    );
+  }
+  const { articles, pagination } = result;
 
   // Virtual /pagina/{n} paths beyond the last page do not exist.
   if (page > 1 && page > pagination.pageCount) {

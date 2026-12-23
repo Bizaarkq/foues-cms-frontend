@@ -1170,7 +1170,7 @@ interface ArticleBySlugResponse {
  * @param page     - 1-based page number (virtual `/pagina/{n}` child paths).
  * @param pageSize - Items per page (block's `page_size`, 1–24 in the CMS).
  *
- * Returns an empty page on failure (the block renders its empty state).
+ * Returns null on failure, so the block can tell an outage from an empty list.
  */
 export async function getArticles({
   category = "all",
@@ -1180,14 +1180,9 @@ export async function getArticles({
   category?: ArticleCategoryFilter;
   page?: number;
   pageSize?: number;
-}): Promise<ArticlePage> {
+}): Promise<ArticlePage | null> {
   const filters: Record<string, unknown> = {};
   if (category !== "all") filters.category = { eq: category };
-
-  const empty: ArticlePage = {
-    articles: [],
-    pagination: { total: 0, page, pageSize, pageCount: 0 },
-  };
 
   try {
     const data = await gql<ArticlesConnectionResponse>(
@@ -1196,11 +1191,11 @@ export async function getArticles({
       { tags: ["articles"] }
     );
     const connection = data.articles_connection;
-    if (!connection) return empty;
+    if (!connection) return null;
     return { articles: connection.nodes, pagination: connection.pageInfo };
   } catch (err) {
     console.error("[strapi] getArticles() failed:", err);
-    return empty;
+    return null;
   }
 }
 
