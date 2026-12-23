@@ -107,8 +107,8 @@ export default function DynamicForm({ formDef, action }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      {formDef.title ? <h2 className="text-xl font-semibold">{formDef.title}</h2> : null}
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      {formDef.title ? <h2 className="mb-2 text-balance text-[length:var(--block-heading)] font-semibold leading-[1.1] tracking-[-0.025em] text-[var(--color-foues-heading)]">{formDef.title}</h2> : null}
       {fields.map(field => renderField(field, register, errors))}
       {status === "error" ? <p role="alert" className="text-[var(--color-foues-state-error)] text-sm">{serverError}</p> : null}
       <button

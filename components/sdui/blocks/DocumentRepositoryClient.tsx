@@ -104,7 +104,7 @@ export function DocumentRepositoryClient({
       {q && sections.length > 0 && (
         <p
           className="text-sm font-semibold"
-          style={{ color: "var(--color-foues-navy)" }}
+          style={{ color: "var(--color-foues-heading)" }}
           aria-live="polite"
         >
           {matchCount} {matchCount === 1 ? "documento encontrado" : "documentos encontrados"}{" "}
@@ -147,7 +147,7 @@ function CategorySection({
   // holds. While searching it reflects the narrowed list.
   const headerBlock = (
     <div className="min-w-0">
-      <h3 className="text-lg font-bold" style={{ color: "var(--color-foues-navy)" }}>
+      <h3 className="text-xl font-semibold tracking-[-0.01em] text-[var(--color-foues-heading)]">
         {category.name}
         {category.canRead && documents.length > 0 && (
           <span
@@ -180,11 +180,11 @@ function CategorySection({
          every line; the section's one bold element stays the upload
          trigger). Format/date/size are quiet, truthful metadata: a "PDF"
          tag instead of a decorative icon, tabular figures right-aligned. */
-      <ul className="mt-4 flex flex-col divide-y divide-[var(--color-foues-border-subtle)]">
+      <ul className="mt-4 flex flex-col divide-y divide-[var(--color-foues-hairline)]">
         {documents.map((doc) => {
           const meta = (
             <span className="flex shrink-0 items-baseline gap-4">
-              <span className="hidden text-xs tabular-nums text-[var(--color-foues-text-muted)] sm:inline">
+              <span className="hidden text-sm tabular-nums text-[var(--color-foues-text-muted)] sm:inline">
                 {doc.publishedAt &&
                   formatDate(doc.publishedAt, { year: "numeric", month: "short", day: "numeric" })}
                 {formatFileSize(doc.fileSize) && ` · ${formatFileSize(doc.fileSize)}`}
@@ -194,13 +194,13 @@ function CategorySection({
           const titleBlock = (
             <span className="flex min-w-0 items-center gap-3">
               <span
-                className="shrink-0 rounded-sm border border-[var(--color-foues-border-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-foues-text-muted)]"
+                className="shrink-0 rounded-md border border-[var(--color-foues-border-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-foues-text-muted)]"
                 aria-hidden="true"
               >
                 PDF
               </span>
               <span
-                className="truncate text-sm font-semibold"
+                className="text-pretty font-medium"
                 style={{ color: "var(--color-foues-text-base)" }}
               >
                 {doc.title}
@@ -213,12 +213,12 @@ function CategorySection({
                 <a
                   href={`/api/documents/${doc.documentId}`}
                   aria-label={`Descargar ${doc.title}`}
-                  className="group flex items-center justify-between gap-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-foues-accent)] motion-safe:transition-colors hover:bg-[color-mix(in_srgb,var(--color-foues-accent)_5%,transparent)]"
+                  className="group flex items-center justify-between gap-4 py-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-foues-accent)] motion-safe:transition-colors hover:bg-[color-mix(in_srgb,var(--color-foues-accent)_5%,transparent)]"
                 >
                   {titleBlock}
                   <span className="flex shrink-0 items-center gap-4">
                     {meta}
-                    <span className="flex items-center gap-1 text-xs font-semibold text-[var(--color-foues-accent)]">
+                    <span className="flex items-center gap-1 text-sm font-medium text-[var(--color-foues-accent)]">
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       Descargar
                     </span>
@@ -227,7 +227,7 @@ function CategorySection({
               ) : (
                 // No file attached (still processing or misconfigured
                 // entry): render the same row, just not clickable.
-                <div className="flex items-center justify-between gap-4 py-3">
+                <div className="flex items-center justify-between gap-4 py-4">
                   {titleBlock}
                   {meta}
                 </div>
@@ -247,7 +247,7 @@ function CategorySection({
   );
 
   return (
-    <div className="bg-[var(--color-foues-surface-raised)] p-6 shadow-md">
+    <div className="rounded-[var(--radius-foues-card)] border border-[var(--color-foues-hairline)] bg-[var(--color-foues-surface-raised)] p-5 md:p-8">
       {category.canUpload ? (
         <DocumentUploadSection
           categoryId={category.documentId}
