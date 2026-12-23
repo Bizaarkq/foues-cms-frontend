@@ -1,4 +1,5 @@
 import type { ClinicScheduleProps } from "@/types/blocks";
+import MarkdownContent from "../MarkdownContent";
 
 export default function ClinicSchedule({
   clinic_name,
@@ -65,14 +66,9 @@ export default function ClinicSchedule({
 
           {/* Optional richtext footnote — ADR-4, InfoCard pattern */}
           {schedule_text && (
-            <div
+            <MarkdownContent
+              content={schedule_text}
               className="prose prose-sm max-w-none mt-6 md:prose-base"
-              style={{
-                color:
-                  "color-mix(in srgb, var(--color-foues-navy) 90%, transparent)",
-              }}
-              // Strapi v5 richtext is admin-authored HTML — trust the source
-              dangerouslySetInnerHTML={{ __html: schedule_text }}
             />
           )}
         </div>

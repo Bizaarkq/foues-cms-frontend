@@ -1,4 +1,5 @@
 import type { MapScheduleProps } from "@/types/blocks";
+import MarkdownContent from "../MarkdownContent";
 
 export default function MapSchedule({
   clinic_name,
@@ -91,13 +92,9 @@ export default function MapSchedule({
             )}
 
             {schedule_text ? (
-              <div
+              <MarkdownContent
+                content={schedule_text}
                 className="prose prose-sm max-w-none mt-6 md:prose-base"
-                style={{
-                  color:
-                    "color-mix(in srgb, var(--color-foues-navy) 90%, transparent)",
-                }}
-                dangerouslySetInnerHTML={{ __html: schedule_text }}
               />
             ) : null}
           </div>
