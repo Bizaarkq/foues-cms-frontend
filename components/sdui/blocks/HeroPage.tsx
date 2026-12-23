@@ -1,5 +1,5 @@
 import type { GradientOption, HeroPageProps } from "@/types/blocks";
-import { mediaUrl, mediaAlt } from "@/lib/media";
+import { mediaUrl, mediaAlt, mediaPosition } from "@/lib/media";
 import { HeroPanel } from "@/components/ui/HeroPanel";
 
 const fade = (color: string, strength: number) =>
@@ -17,7 +17,7 @@ export default function HeroPage({ title, subtitle, backgroundImage, gradient }:
 
   return (
     <HeroPanel
-      image={url ? { url, alt: mediaAlt(backgroundImage, title ?? "") } : null}
+      image={url ? { url, alt: mediaAlt(backgroundImage, title ?? ""), position: mediaPosition(backgroundImage) } : null}
       scrim={SCRIM[gradient ?? "none"]}
       height={url ? "min-h-[22rem] md:min-h-[min(30rem,60vh)]" : "min-h-[15rem] md:min-h-[19rem]"}
     >

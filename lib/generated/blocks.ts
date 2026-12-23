@@ -107,13 +107,13 @@ export const LEAF_BLOCK_FRAGMENTS = /* GraphQL */ `
   ... on ComponentBlocksHeroLanding {
     title
     subtitle
-    backgroundImage { documentId url alternativeText width height mime name }
+    backgroundImage { documentId url alternativeText width height focalPoint mime name }
     buttons { label url variant icon }
   }
   ... on ComponentBlocksHeroPage {
     title
     subtitle
-    backgroundImage { documentId url alternativeText width height mime name }
+    backgroundImage { documentId url alternativeText width height focalPoint mime name }
     gradient
   }
   ... on ComponentBlocksArticleList {
@@ -126,7 +126,7 @@ export const LEAF_BLOCK_FRAGMENTS = /* GraphQL */ `
   ... on ComponentBlocksPhotoGallery {
     title
     subtitle
-    images { documentId url alternativeText width height mime name }
+    images { documentId url alternativeText width height focalPoint mime name }
     photo_columns
   }
   ... on ComponentBlocksQuickLinks {
@@ -165,7 +165,7 @@ export const LEAF_BLOCK_FRAGMENTS = /* GraphQL */ `
   }
   ... on ComponentBlocksStaffSection {
     titulo
-    unidad { documentId nombre tipo miembros { documentId nombre cargo descripcion foto { documentId url alternativeText width height mime name } } }
+    unidad { documentId nombre tipo miembros { documentId nombre cargo descripcion foto { documentId url alternativeText width height focalPoint mime name } } }
   }
   ... on ComponentBlocksBulletList {
     title
@@ -221,7 +221,7 @@ export const LEAF_BLOCK_FRAGMENTS = /* GraphQL */ `
   }
   ... on ComponentBlocksCarousel {
     title
-    slides { image { documentId url alternativeText width height mime name } title text link }
+    slides { image { documentId url alternativeText width height focalPoint mime name } title text link }
     autoplay
   }
   ... on ComponentBlocksTable {

@@ -18,7 +18,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Calendar } from "lucide-react";
 import { getArticleBySlug, getPageByPath } from "@/lib/strapi";
-import { mediaUrl, mediaAlt } from "@/lib/media";
+import { mediaUrl, mediaAlt, mediaPosition } from "@/lib/media";
 import {
   absoluteUrl,
   jsonLdScriptProps,
@@ -175,6 +175,7 @@ export async function ArticlePage({ params, viewer }: ArticlePageProps & { viewe
               fill
               priority
               className="object-cover"
+              style={{ objectPosition: mediaPosition(article.image) }}
               sizes="(max-width: 896px) 100vw, 896px"
             />
           </div>

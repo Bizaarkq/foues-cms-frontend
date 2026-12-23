@@ -10,7 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CardStyle } from "@/types/blocks";
 import type { CardElement } from "@/types/elements";
-import { mediaUrl, mediaAlt } from "@/lib/media";
+import { mediaUrl, mediaAlt, mediaPosition } from "@/lib/media";
 
 const CARD_FOCUS =
   "rounded-[var(--radius-foues-card)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-foues-accent)]";
@@ -32,7 +32,7 @@ function CardPhoto({ item, className, sizes }: { item: CardElement; className: s
   const url = mediaUrl(item.image);
   return (
     <div className={`relative shrink-0 overflow-hidden rounded-[var(--radius-foues-card)] bg-[var(--color-foues-tint)] ${className}`}>
-      {url && <Image src={url} alt={mediaAlt(item.image, item.title)} fill className={PHOTO_ZOOM} sizes={sizes} />}
+      {url && <Image src={url} alt={mediaAlt(item.image, item.title)} fill className={PHOTO_ZOOM} style={{ objectPosition: mediaPosition(item.image) }} sizes={sizes} />}
     </div>
   );
 }
@@ -84,6 +84,7 @@ export function CardFeatured({ item }: { item: CardElement }) {
               alt={mediaAlt(item.image, item.title)}
               fill
               className={`-z-20 ${PHOTO_ZOOM}`}
+              style={{ objectPosition: mediaPosition(item.image) }}
               sizes="(max-width:640px) 100vw, 50vw"
             />
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-transparent" aria-hidden="true" />

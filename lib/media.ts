@@ -12,3 +12,15 @@ export function mediaAlt(media: StrapiMedia | null, fallback: string = ""): stri
   if (!media) return fallback;
   return media.alternativeText ?? media.name ?? fallback ?? "";
 }
+
+const isPercent = (value: unknown) => typeof value === "number" && value >= 0 && value <= 100;
+
+/**
+ * CSS `object-position` that keeps the focal point of a photo in view however
+ * it is cropped. Editors set it in the media library. Without one, the block
+ * decides the crop.
+ */
+export function mediaPosition(media: StrapiMedia | null): string | undefined {
+  const { x, y } = media?.focalPoint ?? {};
+  return isPercent(x) && isPercent(y) ? `${x}% ${y}%` : undefined;
+}

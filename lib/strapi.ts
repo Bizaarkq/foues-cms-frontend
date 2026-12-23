@@ -1107,7 +1107,7 @@ const ARTICLE_LIST_FIELDS = /* GraphQL */ `
   Title
   slug
   excerpt
-  image { documentId url alternativeText width height mime name }
+  image { documentId url alternativeText width height focalPoint mime name }
   category
   event_date
   publishedAt

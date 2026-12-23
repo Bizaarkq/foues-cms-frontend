@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { StaffSectionProps, StaffMemberItem } from "@/types/blocks";
 import { BlockShell } from "@/components/ui/BlockShell";
-import { mediaUrl, mediaAlt } from "@/lib/media";
+import { mediaUrl, mediaAlt, mediaPosition } from "@/lib/media";
 
 /** First letters of the first two names, without titles ("Dra.") or particles ("de la"). */
 function initials(name: string): string {
@@ -27,6 +27,7 @@ function StaffCard({ member }: { member: StaffMemberItem }) {
             fill
             sizes="(min-width: 1024px) 25vw, 50vw"
             className="object-cover object-top"
+            style={{ objectPosition: mediaPosition(member.foto) }}
           />
         ) : (
           <span

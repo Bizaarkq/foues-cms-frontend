@@ -44,7 +44,7 @@ describe("generateBlocks", () => {
     const source = generateBlocks(cms, {}).replace(/\s+/g, " ");
     expect(source).toContain('ComponentBlocksHeroPage: "blocks.hero-page"');
     expect(source).toContain(
-      "... on ComponentBlocksHeroPage { title image { documentId url alternativeText width height mime name } buttons { label } }"
+      "... on ComponentBlocksHeroPage { title image { documentId url alternativeText width height focalPoint mime name } buttons { label } }"
     );
     expect(source).toContain('"blocks.hero-page": "title" | "image" | "buttons";');
   });

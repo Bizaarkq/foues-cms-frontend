@@ -92,6 +92,11 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 
 Format CMS dates with `formatDate` (`lib/format-date.ts`), never `toLocaleDateString`: the server runs in UTC and visitors do not, so a local format shows the wrong day and breaks hydration.
 
+## Photos
+
+- Editors upload one good original. `next/image` resizes it for each screen from `sizes`, so **set `sizes` to the width the photo really takes**; Strapi's own `formats` are not used.
+- Any photo cropped with `object-cover` gets `style={{ objectPosition: mediaPosition(media) }}` (`lib/media.ts`): the focal point set in the media library stays in view. Queries must ask for `focalPoint`.
+
 ## Visual editor (live view)
 
 - `/preview?path=…` shows a draft inside the real layout and follows the CMS form while someone types. It is embedded by the `visual-editor` plugin of foues-cms-api and opened through `/api/preview?…&live=1`, so it needs the same per-page pass as a draft preview.

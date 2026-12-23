@@ -1,5 +1,5 @@
 import type { HeroLandingProps } from "@/types/blocks";
-import { mediaUrl, mediaAlt } from "@/lib/media";
+import { mediaUrl, mediaAlt, mediaPosition } from "@/lib/media";
 import { ButtonLink, kindFromVariant } from "@/components/ui/Button";
 import { HeroPanel } from "@/components/ui/HeroPanel";
 
@@ -11,7 +11,7 @@ export default function HeroLanding({ title, subtitle, backgroundImage, buttons 
 
   return (
     <HeroPanel
-      image={url ? { url, alt: mediaAlt(backgroundImage, title ?? "") } : null}
+      image={url ? { url, alt: mediaAlt(backgroundImage, title ?? ""), position: mediaPosition(backgroundImage) } : null}
       scrim={SCRIM}
       height="min-h-[26rem] md:min-h-[min(38rem,74vh)]"
     >
