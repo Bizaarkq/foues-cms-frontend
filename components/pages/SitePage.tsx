@@ -47,16 +47,18 @@ import { BlockRenderer } from "@/components/sdui/BlockRenderer";
 import type { PageQueryResult, RouteData } from "@/types/page";
 import type { StrapiMedia } from "@/types/strapi";
 
+async function pageAccess(route: RouteData, path: string, viewer: Viewer) {
+  // Editors preview from the CMS, where they can already read this content,
+  // and may have no account on the site. The pass covers only this path.
+  return (await isPreviewing(path)) ? "allow" : routeAccess(route, viewer);
+}
+
 async function enforceRouteAccess(
   route: RouteData,
   path: string,
   viewer: Viewer
 ): Promise<void> {
-  // Editors preview from the CMS, where they can already read this content,
-  // and may have no account on the site. The pass covers only this path.
-  if (await isPreviewing(path)) return;
-
-  const access = routeAccess(route, viewer);
+  const access = await pageAccess(route, path, viewer);
   if (access === "login") redirect("/login");
   if (access === "not-found") notFound();
 }
@@ -179,11 +181,22 @@ export interface SitePageProps {
   params: Promise<{ slug?: string[] }>;
 }
 
-export async function sitePageMetadata({ params }: SitePageProps): Promise<Metadata> {
+export async function sitePageMetadata(
+  { params }: SitePageProps,
+  viewer: Viewer
+): Promise<Metadata> {
   const { slug } = await params;
   const path = "/" + (slug ?? []).join("/");
 
   const resolved = await resolvePath(path);
+
+  // The redirect to the login page carries the metadata in its body.
+  if (
+    resolved.kind !== "not-found" &&
+    (await pageAccess(resolved.data.route!, resolved.path, viewer)) !== "allow"
+  ) {
+    return { robots: { index: false, follow: false } };
+  }
 
   switch (resolved.kind) {
     case "page":
