@@ -5,7 +5,7 @@ import { Carousel } from "@skeletonlabs/skeleton-react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { BlockShell } from "@/components/ui/BlockShell";
 
-/** Slide with its image URL already resolved server-side (CarouselBlock). */
+/** Slide with its image URL already resolved server-side (Carousel). */
 export interface ResolvedSlide {
   url: string;
   alt: string;

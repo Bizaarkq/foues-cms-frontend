@@ -1,3 +1,5 @@
+import type { Article } from "@/types/collections";
+
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
 
 /**
@@ -8,4 +10,13 @@ const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "
 export function formatDate(iso: string, options: Intl.DateTimeFormatOptions = DAY): string {
   const timeZone = iso.includes("T") ? "America/El_Salvador" : "UTC";
   return new Intl.DateTimeFormat("es-SV", { ...options, timeZone }).format(new Date(iso));
+}
+
+/** Day of an article: when the event is, or else when it was published. */
+export function articleDate(
+  article: Pick<Article, "category" | "event_date" | "publishedAt">
+): string | null {
+  const iso =
+    article.category === "event" && article.event_date ? article.event_date : article.publishedAt;
+  return iso ? formatDate(iso) : null;
 }

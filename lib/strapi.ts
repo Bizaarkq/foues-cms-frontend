@@ -543,8 +543,9 @@ export async function getPageByPath(
               layout: rawRoute.page.layout,
               seo: rawRoute.page.seo
                 ? {
-                    metaTitle: rawRoute.page.seo.meta_title,
-                    metaDescription: rawRoute.page.seo.meta_description,
+                    // The CMS sends "" for a text that was typed and then deleted.
+                    metaTitle: rawRoute.page.seo.meta_title?.trim() || null,
+                    metaDescription: rawRoute.page.seo.meta_description?.trim() || null,
                     ogImage: rawRoute.page.seo.og_image,
                     noIndex: rawRoute.page.seo.no_index ?? false,
                   }
@@ -1170,7 +1171,7 @@ interface ArticleBySlugResponse {
  * @param page     - 1-based page number (virtual `/pagina/{n}` child paths).
  * @param pageSize - Items per page (block's `page_size`, 1–24 in the CMS).
  *
- * Returns an empty page on failure (the block renders its empty state).
+ * Returns null on failure, so the block can tell an outage from an empty list.
  */
 export async function getArticles({
   category = "all",
@@ -1180,14 +1181,9 @@ export async function getArticles({
   category?: ArticleCategoryFilter;
   page?: number;
   pageSize?: number;
-}): Promise<ArticlePage> {
+}): Promise<ArticlePage | null> {
   const filters: Record<string, unknown> = {};
   if (category !== "all") filters.category = { eq: category };
-
-  const empty: ArticlePage = {
-    articles: [],
-    pagination: { total: 0, page, pageSize, pageCount: 0 },
-  };
 
   try {
     const data = await gql<ArticlesConnectionResponse>(
@@ -1196,11 +1192,11 @@ export async function getArticles({
       { tags: ["articles"] }
     );
     const connection = data.articles_connection;
-    if (!connection) return empty;
+    if (!connection) return null;
     return { articles: connection.nodes, pagination: connection.pageInfo };
   } catch (err) {
     console.error("[strapi] getArticles() failed:", err);
-    return empty;
+    return null;
   }
 }
 
@@ -1292,33 +1288,28 @@ interface IndexableRoutesResponse {
  * with normalizeVisibility() first. Only `type: page` routes with a page,
  * public visibility and no role restriction are indexable.
  *
- * Returns an empty array on failure (the sitemap degrades to fixed entries).
+ * Throws on failure: crawlers keep the sitemap they have when they get a 5xx.
  */
 export async function getIndexableRoutes(): Promise<IndexableRoute[]> {
-  try {
-    const data = await gql<IndexableRoutesResponse>(INDEXABLE_ROUTES_QUERY, undefined, {
-      tags: ["routes", "pages"],
-    });
-    return data.routes
-      .filter(
-        (r) =>
-          r.type === "page" &&
-          !isAncestorDisabled(r.parent) &&
-          !isGated({
-            visibility: normalizeVisibility(r.visibility),
-            allowedRoles: mapAllowedRoles(r.allowed_roles),
-            ancestors: mapAncestors(r.parent),
-          }) &&
-          r.page !== null
-      )
-      .map((r) => ({
-        path: r.path,
-        lastModified: r.page?.updatedAt ?? r.updatedAt ?? null,
-      }));
-  } catch (err) {
-    console.error("[strapi] getIndexableRoutes() failed:", err);
-    return [];
-  }
+  const data = await gql<IndexableRoutesResponse>(INDEXABLE_ROUTES_QUERY, undefined, {
+    tags: ["routes", "pages"],
+  });
+  return data.routes
+    .filter(
+      (r) =>
+        r.type === "page" &&
+        !isAncestorDisabled(r.parent) &&
+        !isGated({
+          visibility: normalizeVisibility(r.visibility),
+          allowedRoles: mapAllowedRoles(r.allowed_roles),
+          ancestors: mapAncestors(r.parent),
+        }) &&
+        r.page !== null
+    )
+    .map((r) => ({
+      path: r.path,
+      lastModified: r.page?.updatedAt ?? r.updatedAt ?? null,
+    }));
 }
 
 /** Sitemap entry source: a published article. */
@@ -1344,18 +1335,13 @@ interface SitemapArticlesResponse {
  * getSitemapArticles — every published article slug for the sitemap.
  * Articles without a slug are skipped (no URL to index).
  *
- * Returns an empty array on failure (the sitemap degrades gracefully).
+ * Throws on failure, like getIndexableRoutes().
  */
 export async function getSitemapArticles(): Promise<SitemapArticle[]> {
-  try {
-    const data = await gql<SitemapArticlesResponse>(SITEMAP_ARTICLES_QUERY, undefined, {
-      tags: ["articles"],
-    });
-    return data.articles.flatMap((a) =>
-      a.slug ? [{ slug: a.slug, lastModified: a.updatedAt ?? null }] : []
-    );
-  } catch (err) {
-    console.error("[strapi] getSitemapArticles() failed:", err);
-    return [];
-  }
+  const data = await gql<SitemapArticlesResponse>(SITEMAP_ARTICLES_QUERY, undefined, {
+    tags: ["articles"],
+  });
+  return data.articles.flatMap((a) =>
+    a.slug ? [{ slug: a.slug, lastModified: a.updatedAt ?? null }] : []
+  );
 }

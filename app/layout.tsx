@@ -5,7 +5,7 @@ import { ThemeVars } from "@/components/ThemeVars";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SessionProviderWrapper } from "@/components/SessionProviderWrapper";
 import { env } from "@/lib/env";
-import { jsonLdScriptProps } from "@/lib/seo";
+import { jsonLdScriptProps, SITE_NAME } from "@/lib/seo";
 
 // Site faces, exposed as CSS variables and mapped to Tailwind in globals.css.
 // Self-hosted variable fonts (latin subset, SIL OFL 1.1 — see app/fonts/OFL.txt)
@@ -26,15 +26,13 @@ const textFont = localFont({
   variable: "--font-foues-text",
 });
 
-const SITE_NAME = "Facultad de Odontología — Universidad de El Salvador";
-
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
   title: {
     default: "FOUES — Facultad de Odontología, Universidad de El Salvador",
     template: "%s | FOUES",
   },
-  description: "Facultad de Odontología — Universidad de El Salvador",
+  description: SITE_NAME,
   openGraph: {
     siteName: SITE_NAME,
     locale: "es_SV",

@@ -22,6 +22,7 @@ import { mediaUrl, mediaAlt } from "@/lib/media";
 import {
   absoluteUrl,
   jsonLdScriptProps,
+  SITE_NAME,
   stripMarkdown,
   truncateDescription,
 } from "@/lib/seo";
@@ -29,7 +30,7 @@ import { env } from "@/lib/env";
 import type { Viewer } from "@/lib/viewer";
 import { DefaultLayout } from "@/components/sdui/layouts/DefaultLayout";
 import MarkdownContent from "@/components/sdui/MarkdownContent";
-import { formatDate } from "@/lib/format-date";
+import { articleDate } from "@/lib/format-date";
 import type { Article } from "@/types/collections";
 
 // POST fetches are not memoized by Next (only GET), so dedupe the
@@ -40,16 +41,6 @@ const CATEGORY_LABELS: Record<Article["category"], string> = {
   news: "Noticia",
   event: "Evento",
 };
-
-/** Fecha es-SV: la del evento cuando aplica, si no la de publicación. */
-function articleDate(article: Article): string | null {
-  const iso =
-    article.category === "event" && article.event_date
-      ? article.event_date
-      : article.publishedAt;
-  if (!iso) return null;
-  return formatDate(iso);
-}
 
 /** Meta description: CMS excerpt, else the article body stripped of markdown. */
 function articleDescription(article: Article): string | undefined {
@@ -123,7 +114,7 @@ export async function ArticlePage({ params, viewer }: ArticlePageProps & { viewe
     mainEntityOfPage: articleUrl,
     publisher: {
       "@type": "EducationalOrganization",
-      name: "Facultad de Odontología — Universidad de El Salvador",
+      name: SITE_NAME,
       url: env.siteUrl,
     },
   };

@@ -36,7 +36,7 @@ import MagazineArchive from "./blocks/MagazineArchive";
 import DocumentRepository from "./blocks/DocumentRepository";
 import AccordionBlock from "./blocks/Accordion";
 import TabsBlock from "./blocks/Tabs";
-import CarouselBlock from "./blocks/Carousel";
+import Carousel from "./blocks/Carousel";
 import DataTable from "./blocks/DataTable";
 
 // Keyed by BlockUid: a block the CMS offers and this map lacks fails the build.
@@ -65,6 +65,6 @@ export const blockRegistry: Record<BlockUid, BlockComponent> = {
   "blocks.document-repository": DocumentRepository,
   "blocks.accordion": AccordionBlock,
   "blocks.tabs": TabsBlock,
-  "blocks.carousel": CarouselBlock,
+  "blocks.carousel": Carousel,
   "blocks.table": DataTable,
 };

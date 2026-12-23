@@ -10,7 +10,7 @@
 
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Newspaper } from "lucide-react";
+import { CloudOff, Newspaper } from "lucide-react";
 import type { CSSProperties } from "react";
 import { getArticles } from "@/lib/strapi";
 import { EmptyState } from "@/components/sdui/EmptyState";
@@ -19,19 +19,9 @@ import { CARD_COMPONENTS, CardDefault } from "@/components/sdui/elements/cards";
 import { PaginationNav } from "@/components/sdui/elements/PaginationNav";
 import type { ArticleListProps } from "@/types/blocks";
 import type { Article } from "@/types/collections";
-import { formatDate } from "@/lib/format-date";
+import { articleDate } from "@/lib/format-date";
 import type { CardElement } from "@/types/elements";
 import { BlockShell } from "@/components/ui/BlockShell";
-
-/** Fecha es-SV para el chip de la tarjeta (event_date si es evento, si no publishedAt). */
-function formatCardDate(article: Article): string | null {
-  const iso =
-    article.category === "event" && article.event_date
-      ? article.event_date
-      : article.publishedAt;
-  if (!iso) return null;
-  return formatDate(iso);
-}
 
 function toCard(article: Article): CardElement {
   return {
@@ -39,7 +29,7 @@ function toCard(article: Article): CardElement {
     description: article.excerpt,
     image: article.image,
     url: article.slug ? `/articulos/${article.slug}` : null,
-    tag: formatCardDate(article),
+    tag: articleDate(article),
     customClasses: null,
   };
 }
@@ -72,7 +62,8 @@ export default function ArticleList(props: ArticleListProps) {
   );
 }
 
-async function ArticleGrid({
+/** Exported for its tests: static markup cannot wait for a Suspense child. */
+export async function ArticleGrid({
   category_filter,
   page_size,
   card_style,
@@ -83,11 +74,19 @@ async function ArticleGrid({
   const page = pageNumber ?? 1;
   const pageSize = Math.min(Math.max(page_size ?? 9, 1), 24);
 
-  const { articles, pagination } = await getArticles({
+  const result = await getArticles({
     category: category_filter ?? "all",
     page,
     pageSize,
   });
+
+  // A 404 here would make search engines drop a page that still exists.
+  if (!result) {
+    return (
+      <EmptyState icon={CloudOff} message="No pudimos cargar los artículos. Inténtalo de nuevo en unos minutos." />
+    );
+  }
+  const { articles, pagination } = result;
 
   // Virtual /pagina/{n} paths beyond the last page do not exist.
   if (page > 1 && page > pagination.pageCount) {
