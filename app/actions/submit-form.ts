@@ -15,24 +15,25 @@ export interface SubmitFormResult {
 // Per-request cached re-fetch of trusted form fields — never trust client-passed fields (server-cache-react)
 interface FormMeta { fields: FormFieldDef[]; title: string }
 
+const UNAVAILABLE =
+  "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.";
+
+/** Null when the CMS confirms that the form no longer exists; throws when it fails. */
 const getFormMeta = cache(async (formId: string): Promise<FormMeta | null> => {
-  try {
-    const res = await fetch(
-      `${env.strapi.url}/api/forms/${formId}?populate=fields`,
-      {
-        headers: { Authorization: `Bearer ${env.strapi.formSubmitToken}` },
-        // Validate against the form as it is now: a cached definition rejects
-        // or drops answers to fields the editor has just changed.
-        cache: "no-store",
-      }
-    );
-    if (!res.ok) return null;
-    const json = await res.json() as { data: { fields: FormFieldDef[]; title: string } | null };
-    if (!json.data) return null;
-    return { fields: json.data.fields, title: json.data.title };
-  } catch {
-    return null;
-  }
+  const res = await fetch(
+    `${env.strapi.url}/api/forms/${formId}?populate=fields`,
+    {
+      headers: { Authorization: `Bearer ${env.strapi.formSubmitToken}` },
+      // Validate against the form as it is now: a cached definition rejects
+      // or drops answers to fields the editor has just changed.
+      cache: "no-store",
+    }
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Strapi form request failed: HTTP ${res.status}`);
+  const json = await res.json() as { data: { fields: FormFieldDef[]; title: string } | null };
+  if (!json.data) return null;
+  return { fields: json.data.fields, title: json.data.title };
 });
 
 export async function submitForm(input: { formId: string; data: unknown }): Promise<SubmitFormResult> {
@@ -47,7 +48,7 @@ export async function submitForm(input: { formId: string; data: unknown }): Prom
     }
 
     const meta = await getFormMeta(input.formId);
-    if (!meta) return { ok: false, error: "Formulario no encontrado." };
+    if (!meta) return { ok: false, error: "Este formulario ya no está disponible." };
     const { fields, title: formTitle } = meta;
 
     const schema = buildZodSchema(sanitizeFields(fields));
@@ -82,10 +83,11 @@ export async function submitForm(input: { formId: string; data: unknown }): Prom
     if (!res.ok) {
       const body = await res.text().catch(() => "(unreadable)");
       console.error(`[submitForm] Strapi POST failed: HTTP ${res.status} — ${body}`);
-      return { ok: false, error: "Error al guardar el envío." };
+      return { ok: false, error: UNAVAILABLE };
     }
     return { ok: true };
-  } catch {
-    return { ok: false, error: "Error inesperado." };
+  } catch (err) {
+    console.error("[submitForm] failed:", err);
+    return { ok: false, error: UNAVAILABLE };
   }
 }
