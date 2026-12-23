@@ -1,6 +1,6 @@
 /**
  * DefaultLayout — standard page wrapper with Navbar and Footer.
- * Used for layout: "default" pages (centered content, max-width container).
+ * Used for layout: "default" pages (standard content width).
  */
 
 import type { NavbarData, FooterData } from "@/types/page";
@@ -20,7 +20,7 @@ export function DefaultLayout({ navbar, footer, viewer, children }: DefaultLayou
   return (
     <>
       <Navbar navbar={navbar} viewer={viewer} />
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8">
+      <main className="w-full flex-1">
         {children}
       </main>
       <Footer footer={footer} />

@@ -1,5 +1,5 @@
 /**
- * FullWidthLayout — page wrapper with Navbar and Footer, no max-width constraint on content.
+ * FullWidthLayout — page wrapper with Navbar and Footer, a wider content area.
  * Used for layout: "full-width" pages (hero sections, landing pages, etc.).
  */
 
@@ -20,7 +20,7 @@ export function FullWidthLayout({ navbar, footer, viewer, children }: FullWidthL
   return (
     <>
       <Navbar navbar={navbar} viewer={viewer} />
-      <main className="flex-1 w-full">
+      <main className="w-full flex-1 [--shell-max:92rem]">
         {children}
       </main>
       <Footer footer={footer} />

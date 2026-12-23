@@ -1,5 +1,5 @@
 /**
- * Navbar — dos filas: barra superior accent + barra principal blanca con logo.
+ * Navbar — dos filas: logo con la cuenta, y el menú debajo.
  * RSC (sin "use client"). Recibe NavbarData desde getPageByPath().
  * Dropdown: grupo `group` + `group-hover:flex` sin JavaScript.
  *
@@ -7,7 +7,8 @@
  */
 
 import Link from "next/link";
-import { ChevronDown, Monitor, LogIn } from "lucide-react";
+import { ChevronDown, Monitor } from "lucide-react";
+import { buttonClass } from "@/components/ui/Button";
 import type { NavbarData, RouteNavItem } from "@/types/page";
 import { signOut } from "@/lib/auth";
 import { env } from "@/lib/env";
@@ -20,7 +21,7 @@ function NavItem({ item }: { item: RouteNavItem }) {
   const label = item.label ?? item.slug ?? item.path;
 
   const triggerClass =
-    "flex items-center gap-1 rounded px-3 py-2 text-sm font-semibold text-[var(--color-foues-text-body)] hover:bg-[var(--color-foues-surface-sunken)] hover:text-[var(--color-foues-navy)] transition-colors";
+    "flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.9375rem] font-medium text-[var(--color-foues-text-body)] hover:bg-[var(--color-foues-tint)] hover:text-[var(--color-foues-heading)] focus-visible:outline-2 focus-visible:outline-[var(--color-foues-accent)] transition-colors";
 
   const href = navHref(item);
   const chevron = hasChildren && (
@@ -46,39 +47,39 @@ function NavItem({ item }: { item: RouteNavItem }) {
 
       {/* Dropdown */}
       {hasChildren && (
-        <ul className="absolute left-0 top-full z-10 hidden min-w-56 flex-col rounded-md border border-[var(--color-foues-border)] bg-[var(--color-foues-surface-raised)] py-2 shadow-lg group-hover:flex group-focus-within:flex">
+        <ul className="absolute left-0 top-full z-10 hidden min-w-64 flex-col rounded-[var(--radius-foues-card)] border border-[var(--color-foues-border)] bg-[var(--color-foues-surface-raised)] p-2 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.3)] group-hover:flex group-focus-within:flex">
           {item.children.map((child) => {
             const childLabel = child.label ?? child.slug ?? child.path;
             const childHref = navHref(child);
             return (
               <li key={child.documentId}>
                 {childHref === null ? (
-                  <span className="block px-4 py-2 text-sm font-semibold text-[var(--color-foues-text-muted)] cursor-default">
+                  <span className="block rounded-[10px] px-3 py-2 text-sm font-semibold text-[var(--color-foues-text-muted)] cursor-default">
                     {childLabel}
                   </span>
                 ) : (
                   <Link
                     href={childHref}
-                    className="block px-4 py-2 text-sm text-[var(--color-foues-text-body)] hover:bg-[var(--color-foues-surface-sunken)] hover:text-[var(--color-foues-navy)]"
+                    className="block rounded-[10px] px-3 py-2 text-sm text-[var(--color-foues-text-body)] hover:bg-[var(--color-foues-tint)] hover:text-[var(--color-foues-heading)]"
                   >
                     {childLabel}
                   </Link>
                 )}
                 {child.children.length > 0 && (
-                  <ul className="border-l border-[var(--color-foues-border)] pl-2">
+                  <ul className="ml-3 border-l border-[var(--color-foues-border)] pl-2">
                     {child.children.map((grandchild) => {
                       const gcLabel = grandchild.label ?? grandchild.slug ?? grandchild.path;
                       const gcHref = navHref(grandchild);
                       return (
                         <li key={grandchild.documentId}>
                           {gcHref === null ? (
-                            <span className="block px-4 py-1.5 text-sm text-[var(--color-foues-text-faint)] cursor-default">
+                            <span className="block rounded-[10px] px-3 py-1.5 text-sm text-[var(--color-foues-text-faint)] cursor-default">
                               {gcLabel}
                             </span>
                           ) : (
                             <Link
                               href={gcHref}
-                              className="block px-4 py-1.5 text-sm text-[var(--color-foues-text-muted)] hover:bg-[var(--color-foues-surface-sunken)] hover:text-[var(--color-foues-navy)]"
+                              className="block rounded-[10px] px-3 py-1.5 text-sm text-[var(--color-foues-text-muted)] hover:bg-[var(--color-foues-tint)] hover:text-[var(--color-foues-heading)]"
                             >
                               {gcLabel}
                             </Link>
@@ -106,74 +107,60 @@ export function Navbar({ navbar, viewer }: { navbar: NavbarData; viewer: Viewer 
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full">
-      {/* Barra superior — solo desktop: en móvil la cuenta y Campus Virtual
-          viven en el pie del bottom sheet (spec sesión de usuario §4) */}
-      <div
-        className="hidden h-9 items-center justify-end gap-6 px-6 md:flex"
-        style={{ backgroundColor: "var(--color-foues-accent)" }}
-      >
-        {env.campusVirtualUrl && (
-          <a
-            href={env.campusVirtualUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm text-white/90 hover:text-white transition-colors"
-          >
-            <Monitor className="h-4 w-4" />
-            <span>Campus Virtual</span>
-          </a>
-        )}
-        {viewer?.user?.name && viewer.user.email ? (
-          <UserMenu
-            name={viewer.user.name}
-            email={viewer.user.email}
-            roleName={viewer.user.role?.name ?? null}
-            signOutAction={doSignOut}
-          />
-        ) : (
-          <Link
-            href="/login"
-            className="flex items-center gap-1.5 text-sm text-white/90 hover:text-white transition-colors"
-          >
-            <LogIn className="h-4 w-4" />
-            <span>Iniciar sesión</span>
-          </Link>
-        )}
+    <header className="sticky top-0 z-50 w-full border-b border-[var(--color-foues-hairline)] bg-[var(--color-foues-surface-raised)]">
+      <div className="foues-shell flex h-16 items-center justify-between gap-6 lg:h-[4.5rem]">
+        <Link
+          href="/"
+          className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-foues-accent)]"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-foues-ground)] font-display text-sm font-bold text-white">
+            UES
+          </span>
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="font-display text-lg font-semibold tracking-[-0.02em] text-[var(--color-foues-heading)]">
+              Facultad de Odontología
+            </span>
+            <span className="text-sm text-[var(--color-foues-text-muted)]">Universidad de El Salvador</span>
+          </span>
+        </Link>
+
+        {/* Below lg the account and Campus Virtual are in the bottom sheet. */}
+        <div className="hidden items-center gap-3 lg:flex">
+          {env.campusVirtualUrl && (
+            <a
+              href={env.campusVirtualUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 items-center gap-2 rounded-full px-4 font-medium text-[var(--color-foues-text-body)] transition-colors hover:bg-[var(--color-foues-tint)] hover:text-[var(--color-foues-heading)] focus-visible:outline-2 focus-visible:outline-[var(--color-foues-accent)]"
+            >
+              <Monitor className="h-4 w-4" aria-hidden="true" />
+              Campus Virtual
+            </a>
+          )}
+          {viewer?.user?.name && viewer.user.email ? (
+            <UserMenu
+              name={viewer.user.name}
+              email={viewer.user.email}
+              roleName={viewer.user.role?.name ?? null}
+              signOutAction={doSignOut}
+            />
+          ) : (
+            <Link href="/login" className={buttonClass("secondary")}>
+              Iniciar sesión
+            </Link>
+          )}
+        </div>
       </div>
 
-      {/* Barra principal */}
-      <div className="bg-[var(--color-foues-surface-raised)] shadow-sm">
-        <nav className="mx-auto flex max-w-[1920px] items-center justify-between gap-8 px-4 h-[72px]">
-          {/* Logo */}
-          <Link href="/" className="flex shrink-0 items-center gap-3">
-            <div
-              className="flex h-12 w-12 shrink-0 items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "var(--color-foues-navy)" }}
-            >
-              UES
-            </div>
-            <div className="flex flex-col leading-tight">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-foues-text-muted)]">
-                Universidad de El Salvador
-              </span>
-              <span
-                className="text-base font-bold"
-                style={{ color: "var(--color-foues-navy)" }}
-              >
-                Facultad de Odontología
-              </span>
-            </div>
-          </Link>
-
-          {/* Nav items */}
-          <ul className="hidden md:flex items-center gap-1">
+      {items.length > 0 && (
+        <nav aria-label="Menú principal" className="foues-shell hidden pb-2 lg:block">
+          <ul className="-mx-2.5 flex flex-wrap items-center">
             {items.map((item) => (
               <NavItem key={item.documentId} item={item} />
             ))}
           </ul>
         </nav>
-      </div>
+      )}
     </header>
   );
 }

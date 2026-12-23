@@ -48,10 +48,10 @@ export function UserMenu({ name, email, roleName, signOutAction }: UserMenuProps
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 text-sm text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="flex items-center gap-2 min-h-11 rounded-full py-1 pl-1.5 pr-3 text-[0.9375rem] font-medium text-[var(--color-foues-heading)] transition-colors hover:bg-[var(--color-foues-tint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-foues-accent)]"
       >
         <span
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-xs font-bold text-white"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-foues-ground)] text-xs font-bold text-white"
           aria-hidden
         >
           {initial}
@@ -66,7 +66,7 @@ export function UserMenu({ name, email, roleName, signOutAction }: UserMenuProps
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-[var(--color-foues-border-subtle)] bg-[var(--color-foues-surface-raised)] p-2 shadow-lg"
+          className="absolute right-0 top-full z-50 mt-2 w-64 rounded-[var(--radius-foues-card)] border border-[var(--color-foues-border-subtle)] bg-[var(--color-foues-surface-raised)] p-2 shadow-lg"
         >
           <div className="border-b border-[var(--color-foues-border-subtle)] px-3 pb-3 pt-2">
             <p className="truncate text-sm font-semibold text-[var(--color-foues-text-strong)]">{name}</p>
