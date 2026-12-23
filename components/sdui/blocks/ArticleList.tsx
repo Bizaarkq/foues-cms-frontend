@@ -19,19 +19,9 @@ import { CARD_COMPONENTS, CardDefault } from "@/components/sdui/elements/cards";
 import { PaginationNav } from "@/components/sdui/elements/PaginationNav";
 import type { ArticleListProps } from "@/types/blocks";
 import type { Article } from "@/types/collections";
-import { formatDate } from "@/lib/format-date";
+import { articleDate } from "@/lib/format-date";
 import type { CardElement } from "@/types/elements";
 import { BlockShell } from "@/components/ui/BlockShell";
-
-/** Fecha es-SV para el chip de la tarjeta (event_date si es evento, si no publishedAt). */
-function formatCardDate(article: Article): string | null {
-  const iso =
-    article.category === "event" && article.event_date
-      ? article.event_date
-      : article.publishedAt;
-  if (!iso) return null;
-  return formatDate(iso);
-}
 
 function toCard(article: Article): CardElement {
   return {
@@ -39,7 +29,7 @@ function toCard(article: Article): CardElement {
     description: article.excerpt,
     image: article.image,
     url: article.slug ? `/articulos/${article.slug}` : null,
-    tag: formatCardDate(article),
+    tag: articleDate(article),
     customClasses: null,
   };
 }

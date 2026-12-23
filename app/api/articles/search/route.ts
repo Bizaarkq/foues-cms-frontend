@@ -13,7 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { formatDate } from "@/lib/format-date";
+import { articleDate } from "@/lib/format-date";
 import { searchArticles, type ArticleSearchHit } from "@/lib/strapi";
 
 const MIN_QUERY_LENGTH = 2;
@@ -51,14 +51,6 @@ function isRateLimited(request: NextRequest): boolean {
   return false;
 }
 
-/** es-SV date chip: event_date for events, publishedAt otherwise (ArticleList pattern). */
-function formatDateLabel(hit: ArticleSearchHit): string | null {
-  const iso =
-    hit.category === "event" && hit.event_date ? hit.event_date : hit.publishedAt;
-  if (!iso) return null;
-  return formatDate(iso);
-}
-
 export async function GET(request: NextRequest) {
   if (isRateLimited(request)) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
@@ -75,7 +67,7 @@ export async function GET(request: NextRequest) {
     .map((hit) => ({
       title: hit.Title,
       slug: hit.slug,
-      dateLabel: formatDateLabel(hit),
+      dateLabel: articleDate(hit),
     }));
 
   return NextResponse.json(
