@@ -17,7 +17,7 @@ Next.js 16 has breaking changes vs. training data — read `node_modules/next/di
 - `develop` is the working branch (promoted to `main` when v1 is ready). GitHub account `Bizaarkq` is Edwin (solo dev).
 - Conventional commits, optionally gitmoji-prefixed. No AI attribution.
 - Verification gate: `npx tsc --noEmit` and `pnpm test` (vitest, `tests/`).
-- **Small commits, reviewed one by one**: at most 400 changed lines per commit (added + removed, generated files aside), with its tests and docs, and passing types and tests on its own. Review each one before pushing (`gentle-ai review`, `--base-ref HEAD~1`). 400 is what a person can review well; the tool itself refuses a diff of about 155 KB or more (measured with 5.3.1: 153 KB / 1,800 lines accepted, 170 KB / 2,200 refused). Never cut tests or comments to fit: split by behavior.
+- **Small commits, reviewed one by one**: at most 400 changed lines per commit (added + removed, generated files aside), with its tests and docs, and passing types and tests on its own. Review each one right after committing it (`gentle-ai review`, `--base-ref HEAD~1`). 400 is what a person can review well; the tool itself stops somewhere between 153 KB / 1,800 lines (accepted) and 170 KB / 2,200 lines (refused), measured with 5.3.1. Never cut tests or comments to fit: split by behavior.
 
 ## Commands
 
