@@ -19,6 +19,7 @@ import { formatDate } from "@/lib/format-date";
 import { env } from "@/lib/env";
 import type { Viewer } from "@/lib/viewer";
 import type { NavbarData, FooterData } from "@/types/page";
+import { buttonClass } from "@/components/ui/Button";
 import { DefaultLayout } from "@/components/sdui/layouts/DefaultLayout";
 import { FlipbookClient } from "./FlipbookClient";
 import { BackLink } from "./BackLink";
@@ -73,7 +74,7 @@ export async function MagazineViewer({ slug, navbar, footer, viewer }: MagazineV
 
   return (
     <DefaultLayout navbar={navbar} footer={footer} viewer={viewer}>
-      <div className="w-full max-w-5xl mx-auto">
+      <div className="foues-shell py-[var(--block-space)] [--shell-max:64rem]">
         {/* Back navigation — returns to wherever the reader came from */}
         <BackLink fallbackHref="/" label="Volver" />
 
@@ -82,15 +83,15 @@ export async function MagazineViewer({ slug, navbar, footer, viewer }: MagazineV
           <div>
             {issue.number !== null && (
               <p
-                className="text-xs font-semibold uppercase tracking-wider mb-1"
+                className="mb-1 text-base"
                 style={{ color: "var(--color-foues-text-muted)" }}
               >
                 Edición {issue.number}
               </p>
             )}
             <h1
-              className="text-2xl font-bold leading-tight sm:text-3xl"
-              style={{ color: "var(--color-foues-navy)" }}
+              className="text-balance text-[length:var(--block-heading)] font-semibold leading-[1.1] tracking-[-0.025em]"
+              style={{ color: "var(--color-foues-heading)" }}
             >
               {issue.title}
             </h1>
@@ -104,7 +105,7 @@ export async function MagazineViewer({ slug, navbar, footer, viewer }: MagazineV
             )}
             {issue.description && (
               <p
-                className="mt-2 text-sm leading-relaxed"
+                className="mt-2 max-w-2xl leading-relaxed"
                 style={{ color: "var(--color-foues-text-body)" }}
               >
                 {issue.description}
@@ -118,11 +119,7 @@ export async function MagazineViewer({ slug, navbar, footer, viewer }: MagazineV
               download
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 shrink-0 self-start px-4 py-2 text-sm font-semibold rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] transition-opacity hover:opacity-80"
-              style={{
-                background: "var(--color-foues-accent)",
-                color: "#fff",
-              }}
+              className={`${buttonClass()} shrink-0 self-start`}
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               Descargar PDF
