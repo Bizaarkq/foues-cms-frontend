@@ -19,19 +19,22 @@ export default function Section({ name, section_columns, children, pagePath, pag
   if (!children || children.length === 0) return null;
 
   return (
-    <section
-      data-sdui-section={name ?? undefined}
-      className={`grid grid-cols-12 ${sectionColSpan(section_columns)}`}
-    >
-      {children.map((group) => (
-        <div
-          key={group.id}
-          data-sdui-group={group.name ?? undefined}
-          className={sectionColSpan(group.group_columns)}
-        >
-          <BlockRenderer blocks={group.blocks} pagePath={pagePath} pageNumber={pageNumber} viewer={viewer} />
+    <section className="foues-block" data-sdui-section={name ?? undefined}>
+      <div className="foues-shell">
+        <div className="foues-nested grid grid-cols-12">
+          <div className={`grid grid-cols-12 gap-y-10 md:gap-x-10 ${sectionColSpan(section_columns)}`}>
+            {children.map((group) => (
+              <div
+                key={group.id}
+                data-sdui-group={group.name ?? undefined}
+                className={`flex min-w-0 flex-col gap-10 ${sectionColSpan(group.group_columns)}`}
+              >
+                <BlockRenderer blocks={group.blocks} pagePath={pagePath} pageNumber={pageNumber} viewer={viewer} />
+              </div>
+            ))}
+          </div>
         </div>
-      ))}
+      </div>
     </section>
   );
 }
