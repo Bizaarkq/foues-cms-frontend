@@ -1,4 +1,5 @@
 import type { TableBlockData, TableBlockProps } from "@/types/blocks";
+import { BlockShell } from "@/components/ui/BlockShell";
 
 /**
  * DataTable — pure RSC renderer for the blocks.table JSON payload.
@@ -35,77 +36,48 @@ export default function DataTable({ title, description, data }: TableBlockProps)
   if (!table) return null;
 
   return (
-    <section className="w-full py-16">
-      <div className="max-w-[1920px] mx-auto px-6">
-        {title && (
-          <div className="mb-8">
-            <h2
-              className="text-2xl font-bold uppercase tracking-wider sm:text-3xl"
-              style={{ color: "var(--color-foues-navy)" }}
-            >
-              {title}
-            </h2>
-            <span
-              className="mt-2 block h-1 w-16 rounded-full"
-              style={{ backgroundColor: "var(--color-foues-accent)" }}
-              aria-hidden="true"
-            />
-          </div>
-        )}
-
-        {description && (
-          <p
-            className="mb-6 max-w-prose text-base"
-            style={{ color: "var(--color-foues-text-body)" }}
-          >
-            {description}
-          </p>
-        )}
-
-        <div
-          className="overflow-x-auto rounded-lg border"
-          style={{ borderColor: "var(--color-foues-border-subtle)" }}
-        >
-          <table className="w-full border-collapse text-left text-sm sm:text-base">
-            <thead>
-              <tr style={{ backgroundColor: "var(--color-foues-navy)" }}>
-                {table.headers.map((header, i) => (
-                  <th
-                    key={i}
-                    scope="col"
-                    className="px-4 py-3 font-semibold text-white whitespace-nowrap"
+    <BlockShell title={title} subtitle={description}>
+      <div
+        className="overflow-x-auto bg-[var(--color-foues-surface-raised)] rounded-[var(--radius-foues-card)] border"
+        style={{ borderColor: "var(--color-foues-hairline)" }}
+      >
+        <table className="w-full border-collapse text-left text-sm sm:text-base">
+          <thead>
+            <tr className="bg-[var(--color-foues-tint)]">
+              {table.headers.map((header, i) => (
+                <th
+                  key={i}
+                  scope="col"
+                  className="whitespace-nowrap px-5 py-4 font-semibold text-[var(--color-foues-heading)]"
+                >
+                  {header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, rowIndex) => (
+              <tr
+                key={rowIndex}
+                className="border-t"
+                style={{
+                  borderColor: "var(--color-foues-hairline)",
+                }}
+              >
+                {row.map((cell, cellIndex) => (
+                  <td
+                    key={cellIndex}
+                    className="px-5 py-4 align-top"
+                    style={{ color: "var(--color-foues-text-body)" }}
                   >
-                    {header}
-                  </th>
+                    {cell}
+                  </td>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {table.rows.map((row, rowIndex) => (
-                <tr
-                  key={rowIndex}
-                  className="border-t"
-                  style={{
-                    borderColor: "var(--color-foues-border-subtle)",
-                    backgroundColor:
-                      rowIndex % 2 === 1 ? "var(--color-foues-surface)" : undefined,
-                  }}
-                >
-                  {row.map((cell, cellIndex) => (
-                    <td
-                      key={cellIndex}
-                      className="px-4 py-3 align-top"
-                      style={{ color: "var(--color-foues-text-body)" }}
-                    >
-                      {cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </section>
+    </BlockShell>
   );
 }

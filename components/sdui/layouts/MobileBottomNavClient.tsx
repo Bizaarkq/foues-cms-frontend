@@ -157,7 +157,7 @@ export function MobileBottomNavClient({ items, shortcuts, sheetFooter }: MobileB
   }, [open, close]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       {/* The bar is fixed — this spacer reserves its height in the page flow */}
       <div
         aria-hidden
@@ -182,7 +182,7 @@ export function MobileBottomNavClient({ items, shortcuts, sheetFooter }: MobileB
           role="dialog"
           aria-modal="true"
           aria-label="Menú de navegación"
-          className={`absolute inset-x-0 bottom-0 flex max-h-[78dvh] flex-col rounded-t-2xl bg-[var(--color-foues-surface-raised)] shadow-[0_-8px_30px_rgb(0_0_0/0.25)] transition-transform duration-300 motion-reduce:transition-none ${open ? "translate-y-0" : "translate-y-full"}`}
+          className={`absolute inset-x-0 bottom-0 flex max-h-[78dvh] flex-col rounded-t-[var(--radius-foues-panel)] bg-[var(--color-foues-surface-raised)] shadow-[0_-8px_30px_rgb(0_0_0/0.25)] transition-transform duration-300 motion-reduce:transition-none ${open ? "translate-y-0" : "translate-y-full"}`}
         >
           <div className="shrink-0 border-b border-[var(--color-foues-border-subtle)] px-4 pb-2 pt-2">
             <div
@@ -190,7 +190,7 @@ export function MobileBottomNavClient({ items, shortcuts, sheetFooter }: MobileB
               className="mx-auto mb-2 h-1 w-10 rounded-full bg-[var(--color-foues-border-subtle)]"
             />
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--color-foues-text-muted)]">
+              <h2 className="text-lg font-semibold tracking-[-0.01em] text-[var(--color-foues-heading)]">
                 Navegación
               </h2>
               <button
@@ -198,7 +198,7 @@ export function MobileBottomNavClient({ items, shortcuts, sheetFooter }: MobileB
                 type="button"
                 aria-label="Cerrar menú"
                 onClick={close}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-foues-surface-sunken)] text-[var(--color-foues-text-body)] focus-visible:outline-2 focus-visible:outline-[var(--color-foues-accent)]"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-foues-surface-sunken)] text-[var(--color-foues-text-body)] focus-visible:outline-2 focus-visible:outline-[var(--color-foues-accent)]"
               >
                 <X className="h-4.5 w-4.5" aria-hidden />
               </button>

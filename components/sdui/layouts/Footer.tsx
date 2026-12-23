@@ -27,7 +27,7 @@ function ColInstitution({ col }: { col: FooterColumnInstitution }) {
           />
         ) : (
           <div
-            className="flex h-16 w-12 shrink-0 items-center justify-center text-xs font-bold text-white"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white"
             style={{ backgroundColor: "rgba(255,255,255,0.15)" }}
           >
             UES
@@ -36,12 +36,12 @@ function ColInstitution({ col }: { col: FooterColumnInstitution }) {
         {(col.institution_name || col.sub_name) && (
           <div className="flex flex-col">
             {col.institution_name && (
-              <span className="text-xs font-semibold uppercase tracking-widest text-white/80">
+              <span className="text-sm text-white/80">
                 {col.institution_name}
               </span>
             )}
             {col.sub_name && (
-              <span className="text-lg font-bold text-white">{col.sub_name}</span>
+              <span className="font-display text-xl font-semibold tracking-[-0.02em] text-white">{col.sub_name}</span>
             )}
           </div>
         )}
@@ -59,7 +59,7 @@ function ColInstitution({ col }: { col: FooterColumnInstitution }) {
               <span className="text-xs font-bold">{link.label.slice(0, 2).toUpperCase()}</span>
             );
             const boxClass =
-              "flex h-10 w-10 items-center justify-center bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+              "flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
             return link.url ? (
               <a
                 key={i}
@@ -87,7 +87,7 @@ function ColLinks({ col }: { col: FooterColumnLinks }) {
   return (
     <div className="flex flex-col gap-6">
       {col.heading && (
-        <h3 className="text-lg font-bold text-white">{col.heading}</h3>
+        <h3 className="text-lg font-semibold tracking-[-0.01em] text-white">{col.heading}</h3>
       )}
       {col.links.length > 0 && (
         <ul className="flex flex-col gap-3">
@@ -96,12 +96,12 @@ function ColLinks({ col }: { col: FooterColumnLinks }) {
               {link.url ? (
                 <Link
                   href={link.url}
-                  className="text-sm font-semibold text-white/80 transition hover:text-white"
+                  className="text-[0.9375rem] text-white/80 transition hover:text-white"
                 >
-                  • {link.label}
+                  {link.label}
                 </Link>
               ) : (
-                <span className="text-sm font-semibold text-white/80">• {link.label}</span>
+                <span className="text-[0.9375rem] text-white/80">{link.label}</span>
               )}
             </li>
           ))}
@@ -115,7 +115,7 @@ function ColContact({ col }: { col: FooterColumnContact }) {
   return (
     <div className="flex flex-col gap-6">
       {col.heading && (
-        <h3 className="text-lg font-bold text-white">{col.heading}</h3>
+        <h3 className="text-lg font-semibold tracking-[-0.01em] text-white">{col.heading}</h3>
       )}
       <div className="flex flex-col gap-4">
         {col.address && (
@@ -145,7 +145,7 @@ function ColText({ col }: { col: FooterColumnText }) {
   return (
     <div className="flex flex-col gap-4">
       {col.heading && (
-        <h3 className="text-lg font-bold text-white">{col.heading}</h3>
+        <h3 className="text-lg font-semibold tracking-[-0.01em] text-white">{col.heading}</h3>
       )}
       {col.body && (
         <p className="text-sm leading-relaxed text-white/80">{col.body}</p>
@@ -175,10 +175,12 @@ export function Footer({ footer }: FooterProps) {
   const hasCols = footer.columns.length > 0;
   const hasBottom = footer.copyright || footer.bottom_links.length > 0;
 
+  if (!hasCols && !hasBottom) return null;
+
   return (
-    <footer className="w-full pt-16" style={{ backgroundColor: "var(--color-foues-navy)" }}>
+    <footer className="mt-[var(--block-space)] w-full bg-[var(--color-foues-ground)] pt-14">
       {hasCols && (
-        <div className="max-w-[1920px] mx-auto px-6 pb-12">
+        <div className="foues-shell pb-12">
           <div
             className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[repeat(var(--footer-cols),minmax(0,1fr))]"
             style={{ "--footer-cols": footer.columns.length } as React.CSSProperties}
@@ -191,10 +193,10 @@ export function Footer({ footer }: FooterProps) {
       )}
 
       {hasBottom && (
-        <div className="border-t border-white/20">
-          <div className="flex max-w-[1920px] mx-auto flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <div className="border-t border-white/15">
+          <div className="foues-shell flex flex-wrap items-center justify-between gap-4 py-6">
             {footer.copyright && (
-              <p className="text-sm text-white/60">{footer.copyright}</p>
+              <p className="text-sm text-white/75">{footer.copyright}</p>
             )}
             {footer.bottom_links.length > 0 && (
               <div className="flex gap-6">
@@ -203,12 +205,12 @@ export function Footer({ footer }: FooterProps) {
                     <Link
                       key={i}
                       href={link.url}
-                      className="text-sm font-semibold text-white/60 transition hover:text-white/90"
+                      className="text-sm text-white/75 transition hover:text-white/90"
                     >
                       {link.label}
                     </Link>
                   ) : (
-                    <span key={i} className="text-sm font-semibold text-white/60">
+                    <span key={i} className="text-sm text-white/75">
                       {link.label}
                     </span>
                   )

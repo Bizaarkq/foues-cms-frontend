@@ -72,15 +72,28 @@
   --color-foues-action-primary: #042154;
   --color-foues-action-primary-hover: #0a3680;
 
-  /* Design-system tokens — static (not part of the CMS-editable palette) */
-  --color-foues-on-action: #ffffff; /* label on action-primary */
-  --color-foues-inverse-ink: #042154; /* label on a white button over a dark ground */
-  --color-foues-hairline: color-mix(in srgb, var(--color-foues-text-base) 13%, transparent);
-  --radius-foues-control: 8px;
-  --radius-foues-card: 12px;
+  /* Design-system tokens — derived from the CMS palette (see ThemeVars), so
+     changing a colour in the CMS changes them too. Never put a hex here. */
+  --color-foues-on-action: #ffffff; /* label on action-primary: fixed, like the overlay below */
+  --color-foues-inverse-ink: var(--color-foues-ground); /* label on a white button over a dark ground */
+  --color-foues-hairline: var(--color-foues-border-subtle);
+  --color-foues-heading: var(--color-foues-navy);
+  --color-foues-ground: var(--color-foues-navy); /* dark panels that carry white text */
+  --color-foues-tint: color-mix(in srgb, var(--color-foues-accent) 6%, var(--color-foues-surface-sunken));
+  --radius-foues-control: 10px; /* inputs */
+  --radius-foues-button: 999px;
+  --radius-foues-card: 18px;
+  --radius-foues-panel: 28px;
 
-  /* Legacy */
-  --color-foues-hero-overlay: rgb(0 0 0 / 0.55);
+  /* Block layout — see components/ui/BlockShell.tsx */
+  --shell-max: 76rem;
+  --shell-pad: clamp(1.25rem, 4vw, 3rem);
+  --block-space: clamp(1.75rem, 3.4vw, 2.75rem);
+  --block-heading: clamp(1.75rem, 1.2rem + 1.8vw, 2.625rem);
+  --hero-inset: clamp(0.5rem, 1vw, 1rem);
+
+  /* Behind white text on a photo */
+  --color-foues-hero-overlay: rgb(0 0 0 / 0.72);
 }
 
 /* Dark palette — static backstop. Active even if <ThemeVars/> is absent
@@ -128,9 +141,10 @@
 
   /* Design-system tokens — white on #4d82d6 is only 3.8:1, so the label goes dark */
   --color-foues-on-action: #0b1220;
+  /* The dark palette lightens navy, which is too light under white text. */
+  --color-foues-ground: color-mix(in srgb, var(--color-foues-navy) 24%, var(--color-foues-surface));
 
-  /* Legacy */
-  --color-foues-hero-overlay: rgb(0 0 0 / 0.65);
+  --color-foues-hero-overlay: rgb(0 0 0 / 0.78);
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -140,19 +154,86 @@
 .prose {
   /* Todo vía tokens foues: los hex fijos no aclaraban en dark mode */
   --tw-prose-body: var(--color-foues-text-body);
-  --tw-prose-headings: var(--color-foues-navy);
+  --tw-prose-headings: var(--color-foues-heading);
   --tw-prose-lead: var(--color-foues-text-secondary);
   --tw-prose-links: var(--color-foues-accent);
-  --tw-prose-bold: var(--color-foues-navy);
+  --tw-prose-bold: var(--color-foues-heading);
   --tw-prose-counters: var(--color-foues-accent);
   --tw-prose-bullets: var(--color-foues-accent);
   --tw-prose-hr: var(--color-foues-border-subtle);
-  --tw-prose-quotes: var(--color-foues-navy);
+  --tw-prose-quotes: var(--color-foues-heading);
   --tw-prose-quote-borders: var(--color-foues-accent);
   --tw-prose-captions: var(--color-foues-text-muted);
-  --tw-prose-code: var(--color-foues-navy);
+  --tw-prose-code: var(--color-foues-heading);
   --tw-prose-pre-code: #f8fafc;
-  --tw-prose-pre-bg: var(--color-foues-navy);
+  --tw-prose-pre-bg: var(--color-foues-ground);
   --tw-prose-th-borders: var(--color-foues-border-input);
   --tw-prose-td-borders: var(--color-foues-border-subtle);
+}
+
+.prose :where(h1, h2, h3, h4) {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.prose :where(img, video, iframe) {
+  border-radius: var(--radius-foues-card);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Block layout. Every block shares these edges and spacing; inside a
+   blocks.section group the group owns them, so the block drops its own.
+   ───────────────────────────────────────────────────────────── */
+.foues-shell {
+  width: 100%;
+  max-width: calc(var(--shell-max) + 2 * var(--shell-pad));
+  margin-inline: auto;
+  padding-inline: var(--shell-pad);
+}
+.foues-block {
+  padding-block: var(--block-space);
+}
+.foues-block--tinted {
+  background: var(--color-foues-tint);
+}
+.foues-nested {
+  --shell-pad: 0px;
+  --shell-max: 200rem;
+  --block-space: 0px;
+  --block-heading: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+  --hero-inset: 0px;
+}
+.foues-nested .foues-block--tinted {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--radius-foues-card);
+}
+
+/* The hero sits inside a small margin, so its text is moved back by the same
+   amount to stay on the edge the rest of the page uses. */
+.foues-hero {
+  padding: var(--hero-inset);
+}
+.foues-hero .foues-shell {
+  max-width: calc(var(--shell-max) + 2 * (var(--shell-pad) - var(--hero-inset)));
+  padding-inline: calc(var(--shell-pad) - var(--hero-inset));
+}
+.foues-nested .foues-hero .foues-shell {
+  padding-inline: clamp(1.25rem, 3vw, 2rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .foues-enter > * {
+    animation: foues-enter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .foues-enter > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .foues-enter > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+}
+@keyframes foues-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }

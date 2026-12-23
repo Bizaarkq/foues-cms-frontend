@@ -13,13 +13,13 @@ export function RadioInput({ field, register, error }: Props) {
   const options = parseOptions(field.options);
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <span className="text-sm font-medium text-[var(--color-foues-text-body)]">
         {field.label}{field.required ? " *" : ""}
       </span>
       <div className="flex flex-col gap-2">
         {options.map(opt => (
-          <label key={opt} className="flex items-center gap-2 text-sm text-[var(--color-foues-text-body)] cursor-pointer">
+          <label key={opt} className="flex items-center min-h-8 gap-3 text-base text-[var(--color-foues-text-body)] cursor-pointer">
             <input
               type="radio"
               value={opt}
@@ -30,7 +30,7 @@ export function RadioInput({ field, register, error }: Props) {
           </label>
         ))}
       </div>
-      {error ? <p className="text-xs text-[var(--color-foues-state-error)]">{error.message}</p> : null}
+      {error ? <p className="text-sm text-[var(--color-foues-state-error)]">{error.message}</p> : null}
     </div>
   );
 }

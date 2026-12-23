@@ -13,7 +13,7 @@ export type ButtonKind = "primary" | "secondary";
 export type ButtonTone = "default" | "inverse";
 
 const BASE =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-foues-control)] border px-5 text-base font-medium " +
+  "inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-foues-button)] border px-6 text-base font-medium " +
   "transition duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-px motion-safe:active:scale-[.985] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2";
 

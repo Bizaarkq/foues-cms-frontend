@@ -32,6 +32,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, X } from "lucide-react";
 import DocumentUploadForm, { type UploadStatus } from "@/components/sdui/blocks/DocumentUploadForm";
+import { buttonClass } from "@/components/ui/Button";
 
 /** Long enough to read the confirmation, short enough not to feel stuck. */
 const AUTO_COLLAPSE_DELAY_MS = 1800;
@@ -122,11 +123,7 @@ export default function DocumentUploadSection({
           onClick={expanded ? closePanel : openPanel}
           disabled={expanded && isUploading}
           aria-expanded={expanded}
-          className="inline-flex shrink-0 items-center gap-2 self-start rounded px-3 py-1.5 text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] disabled:opacity-40"
-          style={{
-            color: "var(--color-foues-accent)",
-            border: "1px solid var(--color-foues-accent)",
-          }}
+          className={`${buttonClass("secondary")} shrink-0 self-start disabled:opacity-40`}
         >
           {expanded ? (
             <X className="h-4 w-4" aria-hidden="true" />
@@ -140,7 +137,7 @@ export default function DocumentUploadSection({
       {expanded && (
         <div
           ref={panelRef}
-          className="mt-4 border border-[var(--color-foues-border-subtle)] bg-[var(--color-foues-surface-sunken)] p-4"
+          className="mt-5 rounded-[var(--radius-foues-card)] bg-[var(--color-foues-tint)] p-5"
         >
           <DocumentUploadForm
             key={formKey}

@@ -40,6 +40,7 @@
  */
 import { useRef, useState, type FormEvent } from "react";
 import { mapUploadError } from "@/lib/document-upload-messages";
+import { buttonClass } from "@/components/ui/Button";
 
 interface TicketIssueResult {
   ok: boolean;
@@ -272,7 +273,7 @@ export default function DocumentUploadForm({
       <div className="flex flex-col gap-1">
         <label
           htmlFor={`title-${categoryId}`}
-          className="text-xs font-semibold text-[var(--color-foues-text-secondary)]"
+          className="text-sm font-medium text-[var(--color-foues-text-body)]"
         >
           Título del documento
         </label>
@@ -284,7 +285,7 @@ export default function DocumentUploadForm({
           required
           maxLength={200}
           disabled={isUploading}
-          className="rounded border border-[var(--color-foues-border-subtle)] bg-[var(--color-foues-surface-raised)] px-3 py-1.5 text-sm text-[var(--color-foues-text-base)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)]"
+          className="min-h-12 rounded-[var(--radius-foues-control)] border border-[var(--color-foues-border-input)] bg-[var(--color-foues-input-bg)] px-4 py-2.5 text-base text-[var(--color-foues-input-text)] focus:outline-none focus:ring-2 focus:ring-[var(--color-foues-input-focus-ring)]"
           placeholder="Ej. Reglamento interno 2026"
         />
       </div>
@@ -292,7 +293,7 @@ export default function DocumentUploadForm({
       <div className="flex flex-col gap-1">
         <label
           htmlFor={`file-${categoryId}`}
-          className="text-xs font-semibold text-[var(--color-foues-text-secondary)]"
+          className="text-sm font-medium text-[var(--color-foues-text-body)]"
         >
           Archivo PDF
         </label>
@@ -304,7 +305,7 @@ export default function DocumentUploadForm({
           accept="application/pdf"
           required
           disabled={isUploading}
-          className="text-sm text-[var(--color-foues-text-base)] file:mr-3 file:rounded file:border-0 file:bg-[var(--color-foues-accent)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+          className="text-sm text-[var(--color-foues-text-base)] file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-[var(--color-foues-action-primary)] file:px-5 file:text-sm file:font-medium file:text-[var(--color-foues-on-action)]"
         />
         <span className="text-xs text-[var(--color-foues-text-muted)]">
           PDF, máximo {maxUploadMb} MB.
@@ -330,8 +331,7 @@ export default function DocumentUploadForm({
         <button
           type="submit"
           disabled={isUploading}
-          className="inline-flex items-center rounded px-4 py-2 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] disabled:opacity-60"
-          style={{ backgroundColor: "var(--color-foues-accent)" }}
+          className={`${buttonClass()} disabled:opacity-60`}
         >
           {isUploading ? `Subiendo… ${state.percent}%` : "Enviar"}
         </button>

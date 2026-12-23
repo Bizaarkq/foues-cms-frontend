@@ -1,6 +1,7 @@
 import type { FormBlockProps } from "@/types/blocks";
 import { submitForm } from "@/app/actions/submit-form";
 import DynamicFormLoader from "./DynamicFormLoader";
+import { BlockShell } from "@/components/ui/BlockShell";
 
 export default function DynamicFormBlock({ title, submit_label, form }: FormBlockProps) {
   if (!form) return null;
@@ -16,8 +17,10 @@ export default function DynamicFormBlock({ title, submit_label, form }: FormBloc
   };
 
   return (
-    <section className="py-8 px-4">
-      <DynamicFormLoader formDef={formDef} action={submitForm} />
-    </section>
+    <BlockShell>
+      <div className="max-w-2xl rounded-[var(--radius-foues-panel)] border border-[var(--color-foues-hairline)] bg-[var(--color-foues-surface-raised)] p-6 md:p-10">
+        <DynamicFormLoader formDef={formDef} action={submitForm} />
+      </div>
+    </BlockShell>
   );
 }

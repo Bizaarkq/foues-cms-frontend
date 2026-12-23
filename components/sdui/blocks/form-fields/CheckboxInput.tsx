@@ -10,8 +10,8 @@ interface Props {
 
 export function CheckboxInput({ field, register, error }: Props) {
   return (
-    <div className="flex flex-col gap-1">
-      <label className="flex items-center gap-2 text-sm text-[var(--color-foues-text-body)] cursor-pointer">
+    <div className="flex flex-col gap-1.5">
+      <label className="flex items-center min-h-8 gap-3 text-base text-[var(--color-foues-text-body)] cursor-pointer">
         <input
           id={field.name}
           type="checkbox"
@@ -20,7 +20,7 @@ export function CheckboxInput({ field, register, error }: Props) {
         />
         {field.label}{field.required ? " *" : ""}
       </label>
-      {error ? <p className="text-xs text-[var(--color-foues-state-error)]">{error.message}</p> : null}
+      {error ? <p className="text-sm text-[var(--color-foues-state-error)]">{error.message}</p> : null}
     </div>
   );
 }

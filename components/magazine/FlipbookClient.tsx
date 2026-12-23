@@ -191,7 +191,7 @@ export function FlipbookClient({ documentId, pages }: FlipbookClientProps) {
     <div className="py-8">
       {/* Reading stage — the frame delimits where the interactive flipbook lives */}
       <div
-        className="overflow-hidden rounded-2xl border"
+        className="overflow-hidden rounded-[var(--radius-foues-panel)] border"
         style={{ borderColor: "var(--color-foues-border-subtle)" }}
       >
         <div
@@ -275,7 +275,7 @@ export function FlipbookClient({ documentId, pages }: FlipbookClientProps) {
             className="flex h-11 w-11 items-center justify-center rounded-full border transition-colors hover:bg-[var(--color-foues-surface-sunken)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
             style={{
               borderColor: "var(--color-foues-border-subtle)",
-              color: "var(--color-foues-navy)",
+              color: "var(--color-foues-heading)",
             }}
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -297,7 +297,7 @@ export function FlipbookClient({ documentId, pages }: FlipbookClientProps) {
             className="flex h-11 w-11 items-center justify-center rounded-full border transition-colors hover:bg-[var(--color-foues-surface-sunken)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
             style={{
               borderColor: "var(--color-foues-border-subtle)",
-              color: "var(--color-foues-navy)",
+              color: "var(--color-foues-heading)",
             }}
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />

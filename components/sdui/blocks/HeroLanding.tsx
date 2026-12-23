@@ -1,67 +1,35 @@
-import Image from "next/image";
 import type { HeroLandingProps } from "@/types/blocks";
 import { mediaUrl, mediaAlt } from "@/lib/media";
 import { ButtonLink, kindFromVariant } from "@/components/ui/Button";
+import { HeroPanel } from "@/components/ui/HeroPanel";
+
+const SCRIM =
+  "linear-gradient(to right, color-mix(in srgb, var(--color-foues-ground) 88%, transparent), color-mix(in srgb, var(--color-foues-ground) 45%, transparent) 60%, color-mix(in srgb, var(--color-foues-ground) 15%, transparent))";
 
 export default function HeroLanding({ title, subtitle, backgroundImage, buttons }: HeroLandingProps) {
-  const imgUrl = mediaUrl(backgroundImage);
-  const imgAlt = mediaAlt(backgroundImage, title ?? "Hero");
+  const url = mediaUrl(backgroundImage);
 
   return (
-    <section
-      className="relative isolate flex h-[420px] w-full items-center overflow-hidden md:h-[600px]"
-      style={{ backgroundColor: "var(--color-foues-navy)" }}
+    <HeroPanel
+      image={url ? { url, alt: mediaAlt(backgroundImage, title ?? "") } : null}
+      scrim={SCRIM}
+      height="min-h-[26rem] md:min-h-[min(38rem,74vh)]"
     >
-      {imgUrl && (
-        <Image
-          src={imgUrl}
-          alt={imgAlt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-          style={{ zIndex: -20 }}
-        />
+      {title && (
+        <h1 className="text-balance text-[clamp(2.5rem,1.4rem+4.6vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
+          {title}
+        </h1>
       )}
-
-      {/* Gradiente horizontal izquierda→derecha, derivado del token navy
-          para que siga a la paleta editable (y al dark mode) */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(to right, color-mix(in srgb, var(--color-foues-navy) 95%, transparent), color-mix(in srgb, var(--color-foues-navy) 70%, transparent))",
-          zIndex: -10,
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Content */}
-      <div className="relative max-w-[1920px] mx-auto px-6">
-        <div className="max-w-2xl text-white">
-          {title && (
-            <h1 className="text-3xl font-bold leading-tight sm:text-4xl md:text-5xl lg:text-6xl">{title}</h1>
-          )}
-
-          {subtitle && (
-            <p className="mt-6 text-lg text-white/90 sm:text-xl">{subtitle}</p>
-          )}
-
-          {buttons.length > 0 && (
-            <div className="mt-10 flex flex-wrap gap-4">
-              {buttons.map((btn, i) => (
-                <ButtonLink
-                  key={i}
-                  label={btn.label}
-                  url={btn.url}
-                  kind={kindFromVariant(btn.variant)}
-                  tone="inverse"
-                />
-              ))}
-            </div>
-          )}
+      {subtitle && (
+        <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-white/85 md:text-xl">{subtitle}</p>
+      )}
+      {buttons.length > 0 && (
+        <div className="mt-8 flex flex-wrap gap-3">
+          {buttons.map((btn, i) => (
+            <ButtonLink key={i} label={btn.label} url={btn.url} kind={kindFromVariant(btn.variant)} tone="inverse" />
+          ))}
         </div>
-      </div>
-    </section>
+      )}
+    </HeroPanel>
   );
 }

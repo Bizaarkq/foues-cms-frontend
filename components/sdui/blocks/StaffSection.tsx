@@ -1,81 +1,65 @@
 import Image from "next/image";
 import type { StaffSectionProps, StaffMemberItem } from "@/types/blocks";
+import { BlockShell } from "@/components/ui/BlockShell";
 import { mediaUrl, mediaAlt } from "@/lib/media";
 
+/** First letters of the first two names, without titles ("Dra.") or particles ("de la"). */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter((word) => word && !/^(dra?|lic|ing|mtr[oa]|msc|del?|las?|los|y)$|\.$/i.test(word))
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join("")
+    .toUpperCase();
+}
+
 function StaffCard({ member }: { member: StaffMemberItem }) {
-  const imgUrl = mediaUrl(member.foto);
-  const imgAlt = mediaAlt(member.foto, member.nombre);
+  const url = mediaUrl(member.foto);
 
   return (
-    <div className="flex flex-col items-center gap-4 bg-[var(--color-foues-surface-raised)] p-6 shadow-sm">
-      {/* Photo */}
-      <div className="relative h-40 w-40 overflow-hidden rounded-full shrink-0 bg-[var(--color-foues-surface-sunken)]">
-        {imgUrl ? (
+    <li>
+      <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[var(--radius-foues-card)] bg-[var(--color-foues-tint)]">
+        {url ? (
           <Image
-            src={imgUrl}
-            alt={imgAlt}
+            src={url}
+            alt={mediaAlt(member.foto, member.nombre)}
             fill
-            sizes="160px"
+            sizes="(min-width: 1024px) 25vw, 50vw"
             className="object-cover object-top"
           />
         ) : (
-          <div
-            className="flex h-full w-full items-center justify-center text-4xl font-bold text-white"
-            style={{ backgroundColor: "var(--color-foues-accent)" }}
+          <span
+            className="font-display text-5xl font-semibold tracking-[-0.03em] text-[var(--color-foues-accent)]"
             aria-hidden="true"
           >
-            {member.nombre.charAt(0)}
-          </div>
+            {initials(member.nombre)}
+          </span>
         )}
       </div>
-
-      {/* Info */}
-      <div className="text-center">
-        <p
-          className="text-sm font-semibold uppercase tracking-wide"
-          style={{ color: "var(--color-foues-navy)" }}
-        >
-          {member.cargo}
+      <h3 className="mt-4 text-lg font-semibold leading-snug tracking-[-0.01em] text-[var(--color-foues-text-strong)]">
+        {member.nombre}
+      </h3>
+      <p className="mt-0.5 text-[0.9375rem] text-[var(--color-foues-text-secondary)]">{member.cargo}</p>
+      {member.descripcion && (
+        <p className="mt-2 text-pretty text-sm leading-relaxed text-[var(--color-foues-text-muted)]">
+          {member.descripcion}
         </p>
-        <p className="mt-1 text-base font-bold text-[var(--color-foues-text-strong)]">{member.nombre}</p>
-        {member.descripcion && (
-          <p className="mt-2 text-sm text-[var(--color-foues-text-muted)] leading-relaxed">{member.descripcion}</p>
-        )}
-      </div>
-    </div>
+      )}
+    </li>
   );
 }
 
 export default function StaffSection({ titulo, unidad }: StaffSectionProps) {
   if (!unidad || unidad.miembros.length === 0) return null;
 
-  const heading = titulo ?? unidad.nombre;
-
   return (
-    <section className="w-full py-16 bg-[var(--color-foues-surface)]">
-      <div className="max-w-[1920px] mx-auto px-6">
-        {/* Section title */}
-        <div className="mb-12">
-          <h2
-            className="text-2xl font-bold uppercase tracking-wider sm:text-3xl"
-            style={{ color: "var(--color-foues-navy)" }}
-          >
-            {heading}
-          </h2>
-          <span
-            className="mt-2 block h-1 w-16 rounded-full"
-            style={{ backgroundColor: "var(--color-foues-accent)" }}
-            aria-hidden="true"
-          />
-        </div>
-
-        {/* Staff grid */}
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {unidad.miembros.map((member) => (
-            <StaffCard key={member.documentId} member={member} />
-          ))}
-        </div>
-      </div>
-    </section>
+    <BlockShell title={titulo ?? unidad.nombre}>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 @2xl:grid-cols-3 @2xl:gap-x-6 @5xl:grid-cols-4">
+        {unidad.miembros.map((member) => (
+          <StaffCard key={member.documentId} member={member} />
+        ))}
+      </ul>
+    </BlockShell>
   );
 }

@@ -17,6 +17,7 @@
  * client como children: cero lógica de auth en el cliente.
  */
 
+import { buttonClass } from "@/components/ui/Button";
 import Link from "next/link";
 import { LogIn, LogOut, Monitor } from "lucide-react";
 import type { NavbarData } from "@/types/page";
@@ -113,8 +114,7 @@ export function MobileBottomNav({ navbar, viewer }: { navbar: NavbarData; viewer
       ) : (
         <Link
           href="/login"
-          className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-foues-accent)]"
-          style={{ backgroundColor: "var(--color-foues-navy)" }}
+          className={`${buttonClass()} w-full`}
         >
           <LogIn className="h-4 w-4" aria-hidden />
           Iniciar sesión

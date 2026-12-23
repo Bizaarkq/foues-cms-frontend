@@ -10,10 +10,12 @@ import {
   formatDateRange,
   parseISODate,
 } from "./key-dates-utils";
+import { BlockShell } from "@/components/ui/BlockShell";
+import { CategoryTag } from "@/components/ui/CategoryTag";
 
 /**
  * KeyDates ("Calendario") — fechas importantes en dos vistas:
- * - list (RSC, acá): lista cronológica con chip de rango + badge de categoría.
+ * - list (RSC, acá): lista cronológica con rango de fechas y categoría.
  * - calendar: mes ancla estilo Google Calendar, delegado al componente
  *   cliente KeyDatesCalendarClient (chips por día + modal de día).
  * Helpers compartidos en key-dates-utils.ts.
@@ -33,42 +35,26 @@ function DateList({ items }: { items: DateEntry[] }) {
   );
 
   return (
-    <ul
-      className="mt-6 divide-y"
-      style={{ borderColor: "color-mix(in srgb, var(--color-foues-navy) 10%, transparent)" }}
-    >
+    <ul>
       {sorted.map((item, i) => (
-        <li key={i} className="flex flex-col gap-2 py-4 md:flex-row md:items-baseline md:gap-6">
-          {/* Date chip */}
-          <span
-            className="shrink-0 rounded px-3 py-1 text-sm font-semibold text-white md:w-56"
-            style={{ backgroundColor: "var(--color-foues-navy)" }}
-          >
+        <li
+          key={i}
+          className="grid gap-x-8 gap-y-1 border-t border-[var(--color-foues-hairline)] py-5 @3xl:grid-cols-[13rem_1fr_auto] @3xl:items-baseline"
+        >
+          <p className="font-display font-semibold tabular-nums text-[var(--color-foues-accent)] @3xl:text-lg">
             {formatDateRange(item.start_date, item.end_date)}
-          </span>
-
-          {/* Label + category badge + description */}
+          </p>
           <div>
-            <p className="font-medium" style={{ color: "var(--color-foues-navy)" }}>
+            <h3 className="text-lg font-semibold leading-snug tracking-[-0.01em] text-[var(--color-foues-heading)]">
               {item.label}
-              {item.category && (
-                <span
-                  className="ml-2 inline-block rounded-full px-2 py-0.5 align-middle text-[11px] font-semibold text-white"
-                  style={{ backgroundColor: CATEGORY_COLOR[item.category] }}
-                >
-                  {CATEGORY_LABEL[item.category]}
-                </span>
-              )}
-            </p>
+            </h3>
             {item.description && (
-              <p
-                className="mt-1 text-sm"
-                style={{ color: "color-mix(in srgb, var(--color-foues-navy) 70%, transparent)" }}
-              >
-                {item.description}
-              </p>
+              <p className="mt-1 text-pretty text-[var(--color-foues-text-secondary)]">{item.description}</p>
             )}
           </div>
+          {item.category && (
+            <CategoryTag color={CATEGORY_COLOR[item.category]}>{CATEGORY_LABEL[item.category]}</CategoryTag>
+          )}
         </li>
       ))}
     </ul>
@@ -83,30 +69,12 @@ export default function KeyDates({ title, display_mode, items }: KeyDatesProps) 
   const effectiveMode = display_mode ?? "list";
 
   return (
-    <section className="w-full py-16">
-      <div className="max-w-[1920px] mx-auto px-6">
-        {title && (
-          <div className="mb-8">
-            <h2
-              className="text-2xl font-bold uppercase tracking-wider sm:text-3xl"
-              style={{ color: "var(--color-foues-navy)" }}
-            >
-              {title}
-            </h2>
-            <span
-              className="mt-2 block h-1 w-16 rounded-full"
-              style={{ backgroundColor: "var(--color-foues-accent)" }}
-              aria-hidden="true"
-            />
-          </div>
-        )}
-
-        {effectiveMode === "calendar" ? (
-          <KeyDatesCalendarClient items={items} renderedOn={currentDate()} />
-        ) : (
-          <DateList items={items} />
-        )}
-      </div>
-    </section>
+    <BlockShell title={title}>
+      {effectiveMode === "calendar" ? (
+        <KeyDatesCalendarClient items={items} renderedOn={currentDate()} />
+      ) : (
+        <DateList items={items} />
+      )}
+    </BlockShell>
   );
 }

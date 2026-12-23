@@ -52,7 +52,7 @@ export function MagazineArchiveClient({ issues }: { issues: ArchiveIssue[] }) {
       {q && filtered.length > 0 && (
         <p
           className="text-sm font-semibold"
-          style={{ color: "var(--color-foues-navy)" }}
+          style={{ color: "var(--color-foues-heading)" }}
           aria-live="polite"
         >
           {filtered.length} {filtered.length === 1 ? "edición encontrada" : "ediciones encontradas"}{" "}
@@ -66,28 +66,28 @@ export function MagazineArchiveClient({ issues }: { issues: ArchiveIssue[] }) {
           message={`No se encontraron ediciones para "${q}".`}
         />
       ) : (
-        <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 @2xl:grid-cols-3 @2xl:gap-x-6 @5xl:grid-cols-4">
           {filtered.map((issue) => (
             <Link
               key={issue.documentId}
               href={`/revista/${issue.slug}`}
-              className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] rounded"
+              className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)]"
             >
-              <div className="bg-[var(--color-foues-surface-raised)] shadow-md overflow-hidden flex flex-col h-full transition-shadow group-hover:shadow-lg">
+              <div className="flex h-full flex-col">
                 {issue.coverUrl ? (
-                  <div className="relative aspect-[3/4] w-full overflow-hidden shrink-0">
+                  <div className="relative aspect-[3/4] w-full shrink-0 overflow-hidden rounded-[10px] shadow-[0_1px_2px_rgb(0_0_0/0.12),0_12px_28px_-14px_rgb(0_0_0/0.35)]">
                     <Image
                       src={issue.coverUrl}
                       alt={`Portada de ${issue.title}`}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      sizes="(max-width:640px) 100vw, (max-width:768px) 50vw, (max-width:1280px) 33vw, 25vw"
+                      className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+                      sizes="(max-width:720px) 50vw, (max-width:1100px) 33vw, 25vw"
                     />
                   </div>
                 ) : (
                   <div
-                    className="aspect-[3/4] w-full shrink-0 flex items-center justify-center"
-                    style={{ background: "var(--color-foues-surface-sunken)" }}
+                    className="flex aspect-[3/4] w-full shrink-0 rounded-[10px] items-center justify-center"
+                    style={{ background: "var(--color-foues-tint)" }}
                     aria-hidden="true"
                   >
                     <BookOpen
@@ -97,24 +97,24 @@ export function MagazineArchiveClient({ issues }: { issues: ArchiveIssue[] }) {
                   </div>
                 )}
 
-                <div className="p-4 flex flex-col gap-1">
+                <div className="flex flex-col gap-0.5 pt-4">
                   {issue.number !== null && (
                     <span
-                      className="text-xs font-semibold uppercase tracking-wider"
+                      className="text-sm"
                       style={{ color: "var(--color-foues-text-muted)" }}
                     >
                       Edición {issue.number}
                     </span>
                   )}
                   <h3
-                    className="font-bold text-sm leading-snug line-clamp-2"
+                    className="line-clamp-2 text-lg font-semibold leading-snug tracking-[-0.01em]"
                     style={{ color: "var(--color-foues-text-base)" }}
                   >
                     {issue.title}
                   </h3>
                   {issue.date && (
                     <span
-                      className="text-xs"
+                      className="text-sm"
                       style={{ color: "var(--color-foues-text-secondary)" }}
                     >
                       {formatDate(issue.date, { year: "numeric", month: "long" })}

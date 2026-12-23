@@ -28,8 +28,7 @@
  */
 
 import { Suspense } from "react";
-import Link from "next/link";
-import { FileText, Lock } from "lucide-react";
+import { FileText } from "lucide-react";
 import { viewerRole } from "@/lib/viewer";
 import { getDocumentRepositoryData, getSiteSettings } from "@/lib/strapi";
 import { canReadCategory, canUploadToCategory } from "@/lib/document-upload-rule";
@@ -39,13 +38,16 @@ import {
   type RepoClientCategory,
 } from "@/components/sdui/blocks/DocumentRepositoryClient";
 import type { DocumentRepositoryProps } from "@/types/blocks";
+import { BlockShell } from "@/components/ui/BlockShell";
+import { ButtonLink } from "@/components/ui/Button";
+import { SplitPanel } from "@/components/ui/SplitPanel";
 
 /** Skeleton mientras el RSC async resuelve el fetch de categorías/documentos. */
 function RepositorySkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-hidden>
       {Array.from({ length: 2 }, (_, i) => (
-        <div key={i} className="bg-[var(--color-foues-surface-raised)] p-6 shadow-md">
+        <div key={i} className="rounded-[var(--radius-foues-card)] border border-[var(--color-foues-hairline)] bg-[var(--color-foues-surface-raised)] p-6">
           <div className="mb-4 h-5 w-1/3 animate-pulse rounded bg-[var(--color-foues-border-subtle)]" />
           <div className="flex flex-col gap-2">
             <div className="h-4 w-full animate-pulse rounded bg-[var(--color-foues-border-subtle)]" />
@@ -57,48 +59,17 @@ function RepositorySkeleton() {
   );
 }
 
-/** Friendly Spanish prompt for anonymous visitors — repository is never shown to them. */
+/** Shown to visitors without a session: the repository is never sent to them. */
 function LoginPrompt({ title }: { title?: string | null }) {
   return (
-    <section className="w-full py-16 bg-[var(--color-foues-surface-sunken)]">
-      <div className="max-w-[1920px] mx-auto px-6">
-        <div className="mb-10">
-          <h2
-            className="text-2xl font-bold uppercase tracking-wider sm:text-3xl"
-            style={{ color: "var(--color-foues-navy)" }}
-          >
-            {title || "Documentos"}
-          </h2>
-          <span
-            className="mt-2 block h-1 w-16 rounded-full"
-            style={{ backgroundColor: "var(--color-foues-accent)" }}
-            aria-hidden="true"
-          />
-        </div>
-        <div className="flex flex-col items-center gap-3 bg-[var(--color-foues-surface-raised)] py-12 text-center shadow-md">
-          <span
-            className="flex h-12 w-12 items-center justify-center rounded-full"
-            style={{
-              backgroundColor:
-                "color-mix(in srgb, var(--color-foues-accent) 12%, transparent)",
-            }}
-            aria-hidden="true"
-          >
-            <Lock className="h-6 w-6 text-[var(--color-foues-accent)]" />
-          </span>
-          <p className="text-sm text-[var(--color-foues-text-muted)]">
-            Inicia sesión para ver los documentos disponibles.
-          </p>
-          <Link
-            href="/login"
-            className="mt-2 inline-block rounded px-4 py-2 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)]"
-            style={{ backgroundColor: "var(--color-foues-accent)" }}
-          >
-            Iniciar sesión
-          </Link>
-        </div>
+    <SplitPanel title={title || "Documentos"}>
+      <p className="text-lg leading-relaxed text-[var(--color-foues-text-body)]">
+        Inicia sesión para ver los documentos disponibles.
+      </p>
+      <div className="mt-6">
+        <ButtonLink label="Iniciar sesión" url="/login" />
       </div>
-    </section>
+    </SplitPanel>
   );
 }
 
@@ -114,26 +85,11 @@ export default async function DocumentRepository(props: DocumentRepositoryProps)
   const { maxUploadMb } = await getSiteSettings();
 
   return (
-    <section className="w-full py-16 bg-[var(--color-foues-surface-sunken)]">
-      <div className="max-w-[1920px] mx-auto px-6">
-        <div className="mb-10">
-          <h2
-            className="text-2xl font-bold uppercase tracking-wider sm:text-3xl"
-            style={{ color: "var(--color-foues-navy)" }}
-          >
-            {props.title || "Documentos"}
-          </h2>
-          <span
-            className="mt-2 block h-1 w-16 rounded-full"
-            style={{ backgroundColor: "var(--color-foues-accent)" }}
-            aria-hidden="true"
-          />
-        </div>
-        <Suspense fallback={<RepositorySkeleton />}>
-          <RepositoryContent {...props} roleKey={roleKey} maxUploadMb={maxUploadMb} />
-        </Suspense>
-      </div>
-    </section>
+    <BlockShell title={props.title || "Documentos"}>
+      <Suspense fallback={<RepositorySkeleton />}>
+        <RepositoryContent {...props} roleKey={roleKey} maxUploadMb={maxUploadMb} />
+      </Suspense>
+    </BlockShell>
   );
 }
 

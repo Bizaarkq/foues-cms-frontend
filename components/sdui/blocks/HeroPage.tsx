@@ -1,60 +1,34 @@
-import type { CSSProperties } from "react";
-import Image from "next/image";
-import type { HeroPageProps, GradientOption } from "@/types/blocks";
+import type { GradientOption, HeroPageProps } from "@/types/blocks";
 import { mediaUrl, mediaAlt } from "@/lib/media";
+import { HeroPanel } from "@/components/ui/HeroPanel";
+
+const fade = (color: string, strength: number) =>
+  `linear-gradient(to top, color-mix(in srgb, ${color} ${strength}%, transparent), color-mix(in srgb, ${color} ${strength * 0.6}%, transparent) 40%, transparent 85%)`;
+
+// REQ-HP-02: no gradient in the CMS means the same as "none", nothing over the photo.
+const SCRIM: Record<GradientOption, string | null> = {
+  none: null,
+  primary: fade("var(--color-foues-ground)", 92),
+  secondary: fade("color-mix(in srgb, var(--color-foues-accent) 70%, #000)", 92),
+};
 
 export default function HeroPage({ title, subtitle, backgroundImage, gradient }: HeroPageProps) {
-  const imgUrl = mediaUrl(backgroundImage);
-  const imgAlt = mediaAlt(backgroundImage, title ?? "Hero");
-
-  // REQ-HP-02: null is treated identically to "none" — no overlay gradient.
-  const effectiveGradient: GradientOption = gradient ?? "none";
-
-  const overlayStyle: CSSProperties | undefined =
-    effectiveGradient === "primary"
-      ? {
-          background:
-            "linear-gradient(to top, color-mix(in srgb, var(--color-foues-navy) 75%, transparent), transparent 60%)",
-        }
-      : effectiveGradient === "secondary"
-      ? {
-          background:
-            "linear-gradient(to top, color-mix(in srgb, var(--color-foues-accent) 75%, transparent), transparent 60%)",
-        }
-      : undefined;
+  const url = mediaUrl(backgroundImage);
 
   return (
-    <section className="relative w-full h-[400px] md:h-[520px] overflow-hidden">
-      {imgUrl ? (
-        <Image
-          src={imgUrl}
-          alt={imgAlt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-      ) : (
-        <div className="absolute inset-0" style={{ backgroundColor: "var(--color-foues-navy)" }} />
+    <HeroPanel
+      image={url ? { url, alt: mediaAlt(backgroundImage, title ?? "") } : null}
+      scrim={SCRIM[gradient ?? "none"]}
+      height={url ? "min-h-[22rem] md:min-h-[min(30rem,60vh)]" : "min-h-[15rem] md:min-h-[19rem]"}
+    >
+      {title && (
+        <h1 className="text-balance text-[clamp(2.25rem,1.5rem+3vw,3.75rem)] font-semibold leading-[1.04] tracking-[-0.03em]">
+          {title}
+        </h1>
       )}
-
-      {/* Overlay: always rendered when title/subtitle present so text is positioned bottom-left.
-          Background gradient applied only when effectiveGradient is not "none". */}
-      {(title || subtitle) && (
-        <div
-          className="absolute inset-0 flex items-end"
-          style={overlayStyle}
-        >
-          <div className="max-w-[1920px] mx-auto px-6 pb-10 w-full">
-            {title && (
-              <h1 className="text-3xl font-bold text-white sm:text-4xl">{title}</h1>
-            )}
-            {subtitle && (
-              <p className="mt-2 text-lg text-white/80">{subtitle}</p>
-            )}
-          </div>
-        </div>
+      {subtitle && (
+        <p className="mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-white/85">{subtitle}</p>
       )}
-    </section>
+    </HeroPanel>
   );
 }

@@ -18,15 +18,16 @@ import { mediaUrl } from "@/lib/media";
 import { EmptyState } from "@/components/sdui/EmptyState";
 import { MagazineArchiveClient } from "@/components/sdui/blocks/MagazineArchiveClient";
 import type { MagazineArchiveProps } from "@/types/blocks";
+import { BlockShell } from "@/components/ui/BlockShell";
 
 /** Skeleton del grid de portadas mientras el RSC async resuelve su fetch. */
 function ArchiveSkeleton() {
   return (
-    <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
+    <div className="grid grid-cols-2 gap-x-4 gap-y-8 @2xl:grid-cols-3 @2xl:gap-x-6 @5xl:grid-cols-4" aria-hidden>
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="overflow-hidden bg-[var(--color-foues-surface-raised)] shadow-md">
-          <div className="aspect-[3/4] w-full animate-pulse bg-[var(--color-foues-border-subtle)]" />
-          <div className="flex flex-col gap-2 p-4">
+        <div key={i}>
+          <div className="aspect-[3/4] w-full animate-pulse rounded-[10px] bg-[var(--color-foues-border-subtle)]" />
+          <div className="flex flex-col gap-2 pt-4">
             <div className="h-3 w-1/3 animate-pulse rounded bg-[var(--color-foues-border-subtle)]" />
             <div className="h-4 w-3/4 animate-pulse rounded bg-[var(--color-foues-border-subtle)]" />
           </div>
@@ -38,26 +39,11 @@ function ArchiveSkeleton() {
 
 export default function MagazineArchive(props: MagazineArchiveProps) {
   return (
-    <section className="w-full py-16 bg-[var(--color-foues-surface-sunken)]">
-      <div className="max-w-[1920px] mx-auto px-6">
-        <div className="mb-10">
-          <h2
-            className="text-2xl font-bold uppercase tracking-wider sm:text-3xl"
-            style={{ color: "var(--color-foues-navy)" }}
-          >
-            {props.title || "Publicaciones"}
-          </h2>
-          <span
-            className="mt-2 block h-1 w-16 rounded-full"
-            style={{ backgroundColor: "var(--color-foues-accent)" }}
-            aria-hidden="true"
-          />
-        </div>
-        <Suspense fallback={<ArchiveSkeleton />}>
-          <ArchiveGrid {...props} />
-        </Suspense>
-      </div>
-    </section>
+    <BlockShell title={props.title || "Publicaciones"}>
+      <Suspense fallback={<ArchiveSkeleton />}>
+        <ArchiveGrid {...props} />
+      </Suspense>
+    </BlockShell>
   );
 }
 
