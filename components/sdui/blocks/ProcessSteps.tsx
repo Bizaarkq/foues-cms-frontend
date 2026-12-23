@@ -7,13 +7,14 @@ export default function ProcessSteps({ title, steps }: ProcessStepsProps) {
 
   return (
     <BlockShell title={title}>
-      <ol className="grid gap-px overflow-hidden rounded-[var(--radius-foues-card)] border border-[var(--color-foues-hairline)] bg-[var(--color-foues-hairline)] @3xl:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+      {/* Each step draws its right and bottom line; the list clips the outer ones. */}
+      <ol className="grid overflow-hidden rounded-[var(--radius-foues-card)] border border-[var(--color-foues-hairline)] bg-[var(--color-foues-surface-raised)] @3xl:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
         {steps.map((step, i) => (
           <li
             key={i}
-            className="flex gap-5 bg-[var(--color-foues-surface-raised)] p-6 @3xl:flex-col @3xl:gap-10 @3xl:p-7"
+            className="-mb-px -mr-px flex gap-5 border-b border-r border-[var(--color-foues-hairline)] p-6 @3xl:flex-col @3xl:gap-10 @3xl:p-7"
           >
-            <div className="flex shrink-0 items-start justify-between">
+            <div className="flex shrink-0 flex-col items-center gap-4 @3xl:flex-row @3xl:justify-between">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-foues-ground)] font-display text-base font-semibold text-white">
                 <span className="sr-only">Paso </span>
                 {step.number}
@@ -22,7 +23,7 @@ export default function ProcessSteps({ title, steps }: ProcessStepsProps) {
                 name={step.icon}
                 size={26}
                 strokeWidth={1.6}
-                className="hidden text-[var(--color-foues-accent)] @3xl:block"
+                className="text-[var(--color-foues-accent)]"
                 aria-hidden="true"
               />
             </div>

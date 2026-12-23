@@ -3,11 +3,14 @@ import type { StaffSectionProps, StaffMemberItem } from "@/types/blocks";
 import { BlockShell } from "@/components/ui/BlockShell";
 import { mediaUrl, mediaAlt } from "@/lib/media";
 
-/** First letters of the name and surname, without titles such as "Dra." */
+/** First letters of the first two names, without titles ("Dra.") or particles ("de la"). */
 function initials(name: string): string {
-  const words = name.split(/\s+/).filter((word) => word && !word.endsWith("."));
-  const last = words.length > 2 ? words[words.length - (words.length > 3 ? 2 : 1)] : words[1];
-  return ((words[0] ?? name).charAt(0) + (last?.charAt(0) ?? "")).toUpperCase();
+  return name
+    .split(/\s+/)
+    .filter((word) => /^\p{Lu}/u.test(word) && !/^(dra?|lic|ing|mtr[oa]|msc)$|\.$/i.test(word))
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join("");
 }
 
 function StaffCard({ member }: { member: StaffMemberItem }) {

@@ -5,9 +5,9 @@ import { HeroPanel } from "@/components/ui/HeroPanel";
 const fade = (color: string, strength: number) =>
   `linear-gradient(to top, color-mix(in srgb, ${color} ${strength}%, transparent), color-mix(in srgb, ${color} ${strength * 0.6}%, transparent) 40%, transparent 85%)`;
 
-// "none" still darkens the photo a little: the title is white in every case.
-const SCRIM: Record<GradientOption, string> = {
-  none: fade("#000", 60),
+// REQ-HP-02: no gradient in the CMS means the same as "none", nothing over the photo.
+const SCRIM: Record<GradientOption, string | null> = {
+  none: null,
   primary: fade("var(--color-foues-ground)", 92),
   secondary: fade("color-mix(in srgb, var(--color-foues-accent) 70%, #000)", 92),
 };

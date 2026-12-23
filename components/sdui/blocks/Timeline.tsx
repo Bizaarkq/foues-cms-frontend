@@ -10,7 +10,8 @@ export default function Timeline({ title, items }: TimelineProps) {
           only when there are more events than fit. */}
       <ol
         className="grid @3xl:auto-cols-[minmax(13rem,1fr)] @3xl:grid-flow-col @3xl:overflow-x-auto @3xl:py-2"
-        tabIndex={items.length > 5 ? 0 : undefined}
+        // Four events of 13rem can already be wider than the block.
+        tabIndex={items.length > 3 ? 0 : undefined}
       >
         {items.map((item, i) => (
           <li
