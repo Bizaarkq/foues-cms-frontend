@@ -131,7 +131,7 @@ export async function ArticlePage({ params, viewer }: ArticlePageProps & { viewe
   return (
     <DefaultLayout navbar={chrome.navbar} footer={chrome.footer} viewer={viewer}>
       <script {...jsonLdScriptProps(newsArticleJsonLd)} />
-      <article className="w-full max-w-4xl mx-auto">
+      <article className="foues-shell py-[var(--block-space)] [--shell-max:56rem]">
         {/* Back link */}
         <Link
           href="/"
@@ -145,20 +145,20 @@ export async function ArticlePage({ params, viewer }: ArticlePageProps & { viewe
         {/* Header */}
         <header className="mb-6">
           <span
-            className="inline-block rounded-full px-3 py-1 text-xs font-semibold text-white"
-            style={{ backgroundColor: "var(--color-foues-accent)" }}
+            className="text-base font-medium"
+            style={{ color: "var(--color-foues-accent)" }}
           >
             {CATEGORY_LABELS[article.category] ?? CATEGORY_LABELS.news}
           </span>
           <h1
-            className="mt-3 text-3xl font-bold leading-tight sm:text-4xl"
-            style={{ color: "var(--color-foues-navy)" }}
+            className="mt-2 text-balance text-[clamp(2rem,1.4rem+2.4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em]"
+            style={{ color: "var(--color-foues-heading)" }}
           >
             {article.Title}
           </h1>
           {formattedDate && (
             <p
-              className="mt-2 flex items-center gap-2 text-sm"
+              className="mt-4 flex items-center gap-2"
               style={{ color: "var(--color-foues-text-secondary)" }}
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
@@ -167,7 +167,7 @@ export async function ArticlePage({ params, viewer }: ArticlePageProps & { viewe
           )}
           {article.excerpt && (
             <p
-              className="mt-3 text-base leading-relaxed"
+              className="mt-4 text-pretty text-xl leading-relaxed"
               style={{ color: "var(--color-foues-text-body)" }}
             >
               {article.excerpt}
@@ -177,7 +177,7 @@ export async function ArticlePage({ params, viewer }: ArticlePageProps & { viewe
 
         {/* Hero image */}
         {imgUrl && (
-          <div className="relative mb-8 aspect-[16/9] w-full overflow-hidden rounded-xl">
+          <div className="relative mb-8 aspect-[16/9] w-full overflow-hidden rounded-[var(--radius-foues-panel)]">
             <Image
               src={imgUrl}
               alt={imgAlt}

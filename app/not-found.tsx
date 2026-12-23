@@ -17,7 +17,7 @@ export default function NotFound() {
       code="404"
       eyebrow="Página no encontrada"
       title="Esta página no existe"
-      message="La dirección que buscás no existe o fue movida. Revisá el enlace, o volvé al inicio y navegá desde el menú."
+      message="La dirección que buscas no existe o fue movida. Revisa el enlace, o vuelve al inicio y navega desde el menú."
     />
   );
 }

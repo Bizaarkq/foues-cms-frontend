@@ -29,21 +29,21 @@ export default async function LoginPage({
   return (
     <main className="min-h-screen flex items-center justify-center bg-[var(--color-foues-surface-sunken)] px-4">
       <div
-        className="w-full max-w-sm rounded-2xl shadow-lg p-8 flex flex-col items-center gap-6"
+        className="w-full max-w-sm rounded-[var(--radius-foues-panel)] border border-[var(--color-foues-hairline)] p-8 flex flex-col items-center gap-6"
         style={{ backgroundColor: 'var(--color-foues-surface)' }}
       >
         {/* Faculty identity */}
         <div className="flex flex-col items-center gap-1 text-center">
           <div
-            className="w-14 h-14 rounded-full flex items-center justify-center text-white text-2xl font-bold"
-            style={{ backgroundColor: 'var(--color-foues-navy)' }}
+            className="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-2xl font-bold"
+            style={{ backgroundColor: 'var(--color-foues-ground)' }}
             aria-hidden="true"
           >
             F
           </div>
           <h1
-            className="text-xl font-bold mt-2"
-            style={{ color: 'var(--color-foues-navy)' }}
+            className="mt-3 text-2xl font-semibold tracking-[-0.02em]"
+            style={{ color: 'var(--color-foues-heading)' }}
           >
             FOUES
           </h1>
@@ -59,7 +59,7 @@ export default async function LoginPage({
           className="text-sm text-center"
           style={{ color: 'var(--color-foues-text-secondary)' }}
         >
-          Iniciá sesión con tu cuenta institucional UES para continuar.
+          Inicia sesión con tu cuenta institucional UES para continuar.
         </p>
 
         {/* Domain restriction error */}
@@ -88,7 +88,7 @@ export default async function LoginPage({
             }}
             role="alert"
           >
-            No se pudo iniciar sesión. Intentá de nuevo.
+            No se pudo iniciar sesión. Inténtalo de nuevo.
           </div>
         )}
 
@@ -102,12 +102,11 @@ export default async function LoginPage({
         >
           <button
             type="submit"
-            className="w-full flex items-center justify-center gap-3 rounded-xl px-5 py-3 text-sm font-semibold transition-colors"
+            className="w-full flex items-center justify-center gap-3 min-h-12 rounded-full px-6 text-sm font-semibold transition-colors"
             style={{
-              backgroundColor: 'var(--color-foues-navy)',
+              backgroundColor: 'var(--color-foues-ground)',
               color: '#ffffff',
             }}
-            // Inline hover handled via Tailwind (CSS var not available in hover:)
           >
             {/* Google logo SVG */}
             <svg

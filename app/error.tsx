@@ -9,6 +9,7 @@
  * print so a visitor can report something actionable to soporte.
  */
 
+import { buttonClass } from "@/components/ui/Button";
 import { useEffect } from "react";
 import { ErrorScreen } from "@/components/ErrorScreen";
 
@@ -34,11 +35,7 @@ export default function ErrorPage({
         <button
           type="button"
           onClick={reset}
-          className="rounded-lg border px-6 py-3 text-sm font-bold transition-colors hover:bg-[var(--color-foues-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-foues-accent)]"
-          style={{
-            borderColor: "var(--color-foues-navy)",
-            color: "var(--color-foues-navy)",
-          }}
+          className={buttonClass("secondary")}
         >
           Reintentar
         </button>
