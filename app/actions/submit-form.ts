@@ -18,6 +18,8 @@ interface FormMeta { fields: FormFieldDef[]; title: string }
 const UNAVAILABLE =
   "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.";
 
+const REJECTED = "No pudimos guardar tu respuesta. Comunícate con la facultad.";
+
 /** Null when the CMS confirms that the form no longer exists; throws when it fails. */
 const getFormMeta = cache(async (formId: string): Promise<FormMeta | null> => {
   const res = await fetch(
@@ -83,7 +85,8 @@ export async function submitForm(input: { formId: string; data: unknown }): Prom
     if (!res.ok) {
       const body = await res.text().catch(() => "(unreadable)");
       console.error(`[submitForm] Strapi POST failed: HTTP ${res.status} — ${body}`);
-      return { ok: false, error: UNAVAILABLE };
+      // A 4xx (missing permission, wrong data) stays the same however often it is sent.
+      return { ok: false, error: res.status >= 500 ? UNAVAILABLE : REJECTED };
     }
     return { ok: true };
   } catch (err) {
