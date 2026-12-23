@@ -33,35 +33,34 @@ const TRANSLATIONS = {
 };
 
 const TRIGGER_CLASSES =
-  "flex h-11 w-11 items-center justify-center rounded-full border transition-colors " +
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors " +
   "bg-[var(--color-foues-surface-raised)] border-[var(--color-foues-border-subtle)] " +
   "hover:bg-[var(--color-foues-surface-sunken)] disabled:opacity-40";
 
-/** Image + optional caption overlay shared by the static and sliding paths. */
+/**
+ * Slide image with an optional caption: below the image in narrow containers,
+ * where a long text would cover the photo, and over it in wide ones.
+ */
 function SlideFigure({ slide }: { slide: ResolvedSlide }) {
   const figure = (
-    <figure className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-foues-panel)] @3xl:aspect-[21/9] bg-[var(--color-foues-surface-sunken)]">
-      <Image
-        src={slide.url}
-        alt={slide.alt}
-        fill
-        sizes="(min-width: 1024px) 1216px, 100vw"
-        className="object-cover"
-      />
+    <figure className="relative @3xl:overflow-hidden @3xl:rounded-[var(--radius-foues-panel)]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-foues-panel)] bg-[var(--color-foues-surface-sunken)] @3xl:aspect-[21/9]">
+        <Image
+          src={slide.url}
+          alt={slide.alt}
+          fill
+          sizes="(min-width: 1024px) 1216px, 100vw"
+          className="object-cover"
+        />
+      </div>
       {(slide.title || slide.text) && (
-        <figcaption
-          className="absolute inset-x-0 bottom-0 px-6 pb-6 pt-24 @3xl:px-10 @3xl:pb-9 text-white"
-          style={{
-            background:
-              "linear-gradient(to top, var(--color-foues-hero-overlay), transparent)",
-          }}
-        >
+        <figcaption className="pt-4 text-[var(--color-foues-text-body)] @3xl:absolute @3xl:inset-x-0 @3xl:bottom-0 @3xl:bg-[linear-gradient(to_top,var(--color-foues-hero-overlay)_40%,transparent)] @3xl:px-10 @3xl:pb-9 @3xl:pt-28 @3xl:text-white">
           {slide.title && (
-            <p className="font-display text-xl font-semibold tracking-[-0.02em] @3xl:text-3xl">{slide.title}</p>
+            <p className="max-w-4xl text-balance font-display text-xl font-semibold tracking-[-0.02em] text-[var(--color-foues-heading)] @3xl:text-3xl @3xl:text-white">
+              {slide.title}
+            </p>
           )}
-          {slide.text && (
-            <p className="mt-1.5 max-w-2xl text-pretty text-white/90">{slide.text}</p>
-          )}
+          {slide.text && <p className="mt-1.5 max-w-2xl text-pretty">{slide.text}</p>}
         </figcaption>
       )}
     </figure>
@@ -113,12 +112,12 @@ export default function CarouselClient({ title, slides, autoplay }: CarouselClie
                   />
                 </Carousel.PrevTrigger>
 
-                <Carousel.IndicatorGroup className="flex items-center gap-2">
+                <Carousel.IndicatorGroup className="flex min-w-0 flex-wrap items-center justify-center">
                   {slides.map((_, i) => (
                     <Carousel.Indicator
                       key={i}
                       index={i}
-                      className="h-2.5 w-2.5 rounded-full transition-colors bg-[var(--color-foues-border-subtle)] data-[current]:bg-[var(--color-foues-accent)]"
+                      className="flex h-6 w-6 items-center justify-center rounded-full before:h-2.5 before:w-2.5 before:rounded-full before:bg-[var(--color-foues-border-subtle)] before:transition-colors data-[current]:before:bg-[var(--color-foues-accent)]"
                     />
                   ))}
                 </Carousel.IndicatorGroup>
