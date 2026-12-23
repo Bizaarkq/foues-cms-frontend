@@ -160,9 +160,9 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
     openDay !== null ? dayTitleFmt.format(new Date(anchorYear, anchorMonth, openDay)) : "";
 
   return (
-    <div className="mt-6">
+    <div>
       {/* Month header + navigation (arrows jump to the nearest month with dates) */}
-      <div className="mb-4 flex items-center justify-center gap-2 sm:gap-4">
+      <div className="mb-4 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => goTo(prevKey)}
@@ -170,17 +170,17 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
           aria-label={
             prevKey !== undefined ? `Mes anterior con fechas: ${monthKeyName(prevKey)}` : "No hay meses anteriores con fechas"
           }
-          className="flex h-9 w-9 items-center justify-center rounded-full border focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] hover:bg-[var(--color-foues-surface-sunken)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+          className="flex h-11 w-11 items-center justify-center rounded-full border focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] hover:bg-[var(--color-foues-surface-sunken)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
           style={{
             borderColor: "var(--color-foues-border-subtle)",
-            color: "var(--color-foues-navy)",
+            color: "var(--color-foues-heading)",
           }}
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
         <p
-          className="min-w-44 text-center text-xl font-semibold capitalize"
-          style={{ color: "var(--color-foues-navy)" }}
+          className="order-first mr-auto font-display text-2xl font-semibold tracking-[-0.02em] first-letter:uppercase"
+          style={{ color: "var(--color-foues-heading)" }}
           aria-live="polite"
         >
           {monthName}
@@ -192,10 +192,10 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
           aria-label={
             nextKey !== undefined ? `Mes siguiente con fechas: ${monthKeyName(nextKey)}` : "No hay meses siguientes con fechas"
           }
-          className="flex h-9 w-9 items-center justify-center rounded-full border focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] hover:bg-[var(--color-foues-surface-sunken)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+          className="flex h-11 w-11 items-center justify-center rounded-full border focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] hover:bg-[var(--color-foues-surface-sunken)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
           style={{
             borderColor: "var(--color-foues-border-subtle)",
-            color: "var(--color-foues-navy)",
+            color: "var(--color-foues-heading)",
           }}
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -204,8 +204,8 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
 
       {/* Weekday header */}
       <div
-        className="mb-2 grid grid-cols-7 border-b pb-2 text-xs uppercase tracking-wide"
-        style={{ color: "color-mix(in srgb, var(--color-foues-navy) 60%, transparent)" }}
+        className="mb-2 grid grid-cols-7 pb-2 text-sm"
+        style={{ color: "var(--color-foues-text-muted)" }}
       >
         {WEEKDAY_LABELS.map((d) => (
           <div key={d} className="text-center">
@@ -241,8 +241,8 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
                   className={`px-1 text-xs sm:text-sm ${hasEvents ? "font-semibold" : ""}`}
                   style={{
                     color: hasEvents
-                      ? "var(--color-foues-navy)"
-                      : "color-mix(in srgb, var(--color-foues-navy) 70%, transparent)",
+                      ? "var(--color-foues-heading)"
+                      : "var(--color-foues-text-muted)",
                   }}
                 >
                   {day}
@@ -255,7 +255,7 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
                     {matched.slice(0, MAX_VISIBLE_CHIPS).map((item, j) => (
                       <span
                         key={j}
-                        className="block w-full truncate rounded-sm px-1 py-px text-left text-[11px] font-medium leading-4 text-white"
+                        className="block w-full truncate rounded-md px-1.5 py-0.5 text-left text-[11px] font-medium leading-4 text-white"
                         style={{ backgroundColor: chipColor(item) }}
                       >
                         {item.label}
@@ -293,7 +293,7 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
               title={matched.map((m) => m.label).join(", ")}
               aria-haspopup="dialog"
               aria-label={`Día ${day}: ${matched.length} ${matched.length === 1 ? "evento" : "eventos"}`}
-              className="flex min-h-16 cursor-pointer flex-col items-start rounded-md border p-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] motion-safe:transition-colors hover:bg-[color-mix(in_srgb,var(--color-foues-accent)_12%,transparent)] md:min-h-24"
+              className="flex min-h-16 cursor-pointer flex-col items-start rounded-[10px] border p-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] motion-safe:transition-colors hover:bg-[color-mix(in_srgb,var(--color-foues-accent)_12%,transparent)] md:min-h-24"
               style={{
                 borderColor: isToday
                   ? "var(--color-foues-accent)"
@@ -308,7 +308,7 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
           ) : (
             <div
               key={day}
-              className="flex min-h-16 flex-col items-start rounded-md border p-1 md:min-h-24"
+              className="flex min-h-16 flex-col items-start rounded-[10px] border p-1.5 md:min-h-24"
               style={{
                 borderColor: isToday
                   ? "var(--color-foues-accent)"
@@ -332,7 +332,7 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
           // Backdrop click: the dialog itself is the target only outside the panel
           if (e.target === dialogRef.current) setOpenDay(null);
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border p-0 shadow-xl backdrop:bg-black/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[var(--radius-foues-card)] border p-0 shadow-xl backdrop:bg-black/40"
         style={{
           borderColor: "var(--color-foues-border-subtle)",
           background: "var(--color-foues-surface-raised)",
@@ -344,7 +344,7 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
             <div className="flex items-start justify-between gap-4">
               <h4
                 className="text-lg font-bold capitalize"
-                style={{ color: "var(--color-foues-navy)" }}
+                style={{ color: "var(--color-foues-heading)" }}
               >
                 {openDayTitle}
               </h4>
@@ -400,7 +400,7 @@ export function KeyDatesCalendarClient({ items, renderedOn }: KeyDatesCalendarCl
           className="mt-4 text-center text-sm"
           style={{ color: "var(--color-foues-text-muted)" }}
         >
-          Este mes no tiene fechas programadas — usá las flechas para ver los meses con fechas.
+          Este mes no tiene fechas programadas — usa las flechas para ver los meses con fechas.
         </p>
       )}
     </div>
