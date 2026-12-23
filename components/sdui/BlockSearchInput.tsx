@@ -22,9 +22,9 @@ export function BlockSearchInput({
   placeholder?: string;
 }) {
   return (
-    <div className="relative w-full">
+    <div className="relative w-full max-w-xl">
       <Search
-        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+        className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2"
         style={{ color: "var(--color-foues-text-muted)" }}
         aria-hidden="true"
       />
@@ -34,9 +34,9 @@ export function BlockSearchInput({
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
         placeholder={placeholder ?? label}
-        className="w-full rounded border bg-[var(--color-foues-surface-raised)] py-2 pl-9 pr-9 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] [&::-webkit-search-cancel-button]:hidden"
+        className="h-12 w-full rounded-full border bg-[var(--color-foues-surface-raised)] pl-11 pr-12 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)] [&::-webkit-search-cancel-button]:hidden"
         style={{
-          borderColor: "var(--color-foues-border-subtle)",
+          borderColor: "var(--color-foues-border-input)",
           color: "var(--color-foues-text-base)",
         }}
       />
@@ -45,7 +45,7 @@ export function BlockSearchInput({
           type="button"
           onClick={() => onChange("")}
           aria-label="Limpiar búsqueda"
-          className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)]"
+          className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)]"
           style={{ color: "var(--color-foues-text-muted)" }}
         >
           <X className="h-4 w-4" aria-hidden="true" />

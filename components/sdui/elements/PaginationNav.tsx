@@ -18,7 +18,7 @@ interface PaginationNavProps {
 }
 
 const pageLinkClass =
-  "inline-flex h-9 min-w-9 items-center justify-center rounded px-2 text-sm font-semibold transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)]";
+  "inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3 font-medium transition-colors hover:bg-[var(--color-foues-tint)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foues-accent)]";
 
 export function PaginationNav({ basePath, currentPage, pageCount }: PaginationNavProps) {
   if (pageCount <= 1) return null;
@@ -29,7 +29,7 @@ export function PaginationNav({ basePath, currentPage, pageCount }: PaginationNa
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1);
 
   return (
-    <nav aria-label="Paginación de artículos" className="mt-10 flex items-center justify-center gap-2">
+    <nav aria-label="Paginación de artículos" className="mt-12 flex flex-wrap items-center gap-1">
       {currentPage > 1 && (
         <Link
           href={hrefFor(currentPage - 1)}
@@ -47,8 +47,8 @@ export function PaginationNav({ basePath, currentPage, pageCount }: PaginationNa
           <span
             key={n}
             aria-current="page"
-            className="inline-flex h-9 min-w-9 items-center justify-center rounded px-2 text-sm font-bold text-white"
-            style={{ backgroundColor: "var(--color-foues-accent)" }}
+            className="inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3 font-medium text-white"
+            style={{ backgroundColor: "var(--color-foues-ground)" }}
           >
             {n}
           </span>

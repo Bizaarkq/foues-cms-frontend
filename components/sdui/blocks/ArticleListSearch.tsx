@@ -93,7 +93,7 @@ export function ArticleListSearch() {
 
       {current?.status === "error" && (
         <p className="text-sm" style={{ color: "var(--color-foues-text-muted)" }}>
-          No se pudo completar la búsqueda. Intentá de nuevo.
+          No se pudo completar la búsqueda. Inténtalo de nuevo.
         </p>
       )}
 
@@ -107,7 +107,7 @@ export function ArticleListSearch() {
             <>
               <p
                 className="mb-2 text-sm font-semibold"
-                style={{ color: "var(--color-foues-navy)" }}
+                style={{ color: "var(--color-foues-heading)" }}
               >
                 {current.results.length}{" "}
                 {current.results.length === 1
@@ -116,7 +116,7 @@ export function ArticleListSearch() {
                 para &ldquo;{q}&rdquo;
               </p>
               <ul
-                className="divide-y rounded border bg-[var(--color-foues-surface-raised)] shadow-sm"
+                className="divide-y overflow-hidden rounded-[var(--radius-foues-card)] border bg-[var(--color-foues-surface-raised)]"
                 style={{ borderColor: "var(--color-foues-border-subtle)" }}
               >
               {current.results.map((result) => (

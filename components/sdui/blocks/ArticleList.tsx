@@ -21,6 +21,7 @@ import type { ArticleListProps } from "@/types/blocks";
 import type { Article } from "@/types/collections";
 import { formatDate } from "@/lib/format-date";
 import type { CardElement } from "@/types/elements";
+import { BlockShell } from "@/components/ui/BlockShell";
 
 /** Fecha es-SV para el chip de la tarjeta (event_date si es evento, si no publishedAt). */
 function formatCardDate(article: Article): string | null {
@@ -46,11 +47,11 @@ function toCard(article: Article): CardElement {
 /** Skeleton del grid de tarjetas mientras el RSC async resuelve su fetch. */
 function ListSkeleton() {
   return (
-    <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+    <div className="grid grid-cols-1 gap-x-6 gap-y-10 @2xl:grid-cols-3" aria-hidden>
       {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="overflow-hidden bg-[var(--color-foues-surface-raised)] shadow-md">
-          <div className="aspect-[16/10] w-full animate-pulse bg-[var(--color-foues-border-subtle)]" />
-          <div className="flex flex-col gap-2 p-5">
+        <div key={i}>
+          <div className="aspect-[3/2] w-full animate-pulse rounded-[var(--radius-foues-card)] bg-[var(--color-foues-border-subtle)]" />
+          <div className="flex flex-col gap-2 pt-4">
             <div className="h-3 w-1/3 animate-pulse rounded bg-[var(--color-foues-border-subtle)]" />
             <div className="h-4 w-3/4 animate-pulse rounded bg-[var(--color-foues-border-subtle)]" />
           </div>
@@ -62,29 +63,12 @@ function ListSkeleton() {
 
 export default function ArticleList(props: ArticleListProps) {
   return (
-    <section className="w-full py-16 bg-[var(--color-foues-surface-sunken)]">
-      <div className="max-w-[1920px] mx-auto px-6">
-        {props.title && (
-          <div className="mb-10">
-            <h2
-              className="text-2xl font-bold uppercase tracking-wider sm:text-3xl"
-              style={{ color: "var(--color-foues-navy)" }}
-            >
-              {props.title}
-            </h2>
-            <span
-              className="mt-2 block h-1 w-16 rounded-full"
-              style={{ backgroundColor: "var(--color-foues-accent)" }}
-              aria-hidden="true"
-            />
-          </div>
-        )}
-        <ArticleListSearch />
-        <Suspense fallback={<ListSkeleton />}>
-          <ArticleGrid {...props} />
-        </Suspense>
-      </div>
-    </section>
+    <BlockShell title={props.title}>
+      <ArticleListSearch />
+      <Suspense fallback={<ListSkeleton />}>
+        <ArticleGrid {...props} />
+      </Suspense>
+    </BlockShell>
   );
 }
 
@@ -116,7 +100,7 @@ async function ArticleGrid({
 
   const CardComponent = CARD_COMPONENTS[card_style] ?? CardDefault;
 
-  // Mobile always collapses to 1 column; from md+ the CMS-driven count
+  // Mobile always collapses to 1 column; from @2xl the CMS-driven count
   // applies via a CSS variable (Tailwind cannot emit dynamic col counts).
   const colCount = Math.min(Math.max(columns ?? 3, 1), 12);
   const gridStyle = {
@@ -126,7 +110,7 @@ async function ArticleGrid({
   return (
     <>
       <div
-        className="grid grid-cols-1 gap-6 md:[grid-template-columns:var(--article-cols)]"
+        className="grid grid-cols-1 gap-x-6 gap-y-10 @2xl:[grid-template-columns:var(--article-cols)]"
         style={gridStyle}
       >
         {articles.map((article) => (
