@@ -3,10 +3,9 @@ import { BlockShell } from "@/components/ui/BlockShell";
 
 /**
  * DataTable — pure RSC renderer for the blocks.table JSON payload.
- * The data is authored in the Strapi table-editor custom field, so it should
- * already match { headers, rows } — but the frontend never trusts it blindly
- * (decision #4): malformed data renders nothing, ragged rows are padded or
- * truncated to header length.
+ * The data is authored in the Strapi table-editor custom field and checked by
+ * the CMS, but older entries may not match { headers, rows }: malformed data
+ * renders nothing, ragged rows are padded or truncated to header length.
  */
 
 function toCellText(cell: unknown): string {
