@@ -7,10 +7,11 @@ import { mediaUrl, mediaAlt } from "@/lib/media";
 function initials(name: string): string {
   return name
     .split(/\s+/)
-    .filter((word) => /^\p{Lu}/u.test(word) && !/^(dra?|lic|ing|mtr[oa]|msc)$|\.$/i.test(word))
+    .filter((word) => word && !/^(dra?|lic|ing|mtr[oa]|msc|del?|las?|los|y)$|\.$/i.test(word))
     .slice(0, 2)
     .map((word) => word.charAt(0))
-    .join("");
+    .join("")
+    .toUpperCase();
 }
 
 function StaffCard({ member }: { member: StaffMemberItem }) {

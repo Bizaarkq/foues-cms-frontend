@@ -34,6 +34,7 @@ it.each([
   ["Dra. Ana Pérez", "AP"],
   ["Dr Juan Pérez Soto", "JP"],
   ["María de la Cruz", "MC"],
+  ["ana pérez", "AP"],
   ["Ana", "A"],
 ])("stands in for the photo of %s with %s", (nombre, initials) => {
   const html = render(<StaffSection titulo={null} unidad={{ miembros: [{ documentId: "a", nombre, foto: null }] } as never} />);
