@@ -97,6 +97,7 @@ Format CMS dates with `formatDate` (`lib/format-date.ts`), never `toLocaleDateSt
 - `/preview?path=…` shows a draft inside the real layout and follows the CMS form while someone types. It is embedded by the `visual-editor` plugin of foues-cms-api and opened through `/api/preview?…&live=1`, so it needs the same per-page pass as a draft preview.
 - The plugin posts the unsaved blocks; `LivePreview` accepts messages only from `STRAPI_PUBLIC_URL`'s origin and its parent window. `renderLiveBlocks` (Server Action, gated by `isPreviewing(path)`) renders them with the real components. `/preview` requests with a valid pass skip the Server Action rate limit in `proxy.ts` and carry `LIVE_EDITOR_HEADER`: **every Server Action that writes data must refuse that header**, as `submitForm` does.
 - `mergeLiveContent` (`lib/live-content.ts`) gives each block the fields of the generated contract (`EMPTY_BLOCKS`) and takes relations from the saved draft (`BLOCK_RELATIONS`): the form only holds relation ids, so **a changed relation shows after saving**.
+- The selected block shows its tools (`BlockTools`: move, duplicate, remove, add). They only send an `action` with the block's form key; the plugin changes the form and the new content comes back. The page never edits content itself.
 - The message shape is shared with `src/plugins/visual-editor/admin/src/liveBlocks.ts` in the CMS; change both together.
 
 ## Auth
